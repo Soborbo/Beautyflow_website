@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookingFrameHeight, bookingFrameSrc, bookingFrameUrl, readBookingFrameEvent } from '../src/lib/booking-frame';
+import { bookingFallbackUrl, bookingFrameHeight, bookingFrameSrc, bookingFrameUrl, readBookingFrameEvent } from '../src/lib/booking-frame';
 import { bookingUrlFor, CRM_BOOKING_ORIGIN, CRM_BOOKING_URL } from '../src/lib/booking-links';
 
 // A /foglalas oldal a CRM-foglalót keretezi: csak a keret maga, a CRM originről méretezheti át a keretet vagy
@@ -23,6 +23,14 @@ describe('bookingFrameSrc', () => {
     for (const q of ['?embed=0', '?embed=', '?embed=0&embed=1&utm_source=x', '?utm_source=x&embed=false']) {
       expect(new URL(bookingFrameSrc(q)).searchParams.getAll('embed')).toEqual(['1']);
     }
+  });
+});
+
+describe('bookingFallbackUrl', () => {
+  it('ugyanazokat a paramétereket viszi, mint a keret, embed nélkül', () => {
+    expect(bookingFallbackUrl(CRM_BOOKING_URL, '')).toBe(`${CRM}/book`);
+    expect(bookingFallbackUrl(CRM_BOOKING_URL, '?site=pest&utm_source=x&gclid=1&embed=1')).toBe(`${CRM}/book?site=pest&utm_source=x&gclid=1`);
+    expect(bookingFallbackUrl(CRM_BOOKING_URL, '?embed=0')).toBe(`${CRM}/book`);
   });
 });
 

@@ -19,6 +19,14 @@ export function bookingFrameUrl(base: string, pageSearch: string): string {
   return `${base}?embed=1${rest ? `&${rest}` : ''}`;
 }
 
+/** A tartalék „új lapon” link: ugyanazok a paraméterek, mint a kereté, de `embed` nélkül (teljes oldalas foglaló). */
+export function bookingFallbackUrl(base: string, pageSearch: string): string {
+  const params = new URLSearchParams(pageSearch);
+  params.delete('embed');
+  const rest = params.toString();
+  return rest ? `${base}?${rest}` : base;
+}
+
 export const bookingFrameSrc = (pageSearch: string): string => bookingFrameUrl(CRM_BOOKING_URL, pageSearch);
 
 /**
