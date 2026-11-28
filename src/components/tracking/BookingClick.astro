@@ -43,19 +43,21 @@
 <script>
   import { hasAnalyticsConsent, hasMarketingConsent, generateEventId, trackServerEvent, getAllTrackingData } from '@tracking/lib';
 
-  const CRM_BOOK = /^https:\/\/crm\.beautyflow\.pro\/book/i;
+  // A saját foglaló: a CRM címe vagy az azt keretező saját oldal (/foglalas, src/lib/booking-links.ts).
+  const CRM_BOOK = /^(https:\/\/crm\.beautyflow\.pro\/book|\/foglalas(?=[?#]|$))/i;
   const FORWARD = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'utm_source', 'utm_medium', 'utm_campaign'] as const;
 
   /** A saját foglaló linkjére a tárolt klikk-ID-k — CSAK marketing-consenttel, és csak ha még nincs ott. */
   function withClickIds(href: string): string {
     if (!CRM_BOOK.test(href) || !hasMarketingConsent()) return href;
-    const u = new URL(href);
+    const u = new URL(href, location.origin);
     const d = getAllTrackingData();
     for (const k of FORWARD) {
       const v = d[k];
       if (v && !u.searchParams.has(k)) u.searchParams.set(k, v);
     }
-    return u.toString();
+    // Relatív (/foglalas) linknél relatív marad, a keret oldal ezt adja tovább a CRM-nek.
+    return href.startsWith('/') ? u.pathname + u.search + u.hash : u.toString();
   }
 
   type TrackedClick = { link: HTMLAnchorElement; kind: 'booking' | 'cta' };

@@ -1,5 +1,5 @@
 // Foglalási linkek EGY helyen (D-BF5). BOOKING_PROVIDER: 'notino' = a mai állapot; 'crm' = a saját
-// online foglaló (crm.beautyflow.pro/book). Az éles build alapja 'notino'; a PUBLIC_BOOKING_PROVIDER=crm
+// online foglaló (crm.beautyflow.pro/book), a /foglalas oldalon keretben. Az éles build alapja 'notino'; a PUBLIC_BOOKING_PROVIDER=crm
 // build-változó csak előnézeti buildhez való, hogy a CRM-foglalót a beautyflow.pro érintése nélkül lássuk.
 export type BookingSite = 'buda' | 'pest' | 'any';
 export const BOOKING_PROVIDER: 'notino' | 'crm' = import.meta.env.PUBLIC_BOOKING_PROVIDER === 'crm' ? 'crm' : 'notino';
@@ -14,12 +14,18 @@ const NOTINO: Record<BookingSite, string> = {
   any: NOTINO_BUDA,
 };
 export const CRM_BOOKING_URL = 'https://crm.beautyflow.pro/book';
+export const CRM_BOOKING_ORIGIN = new URL(CRM_BOOKING_URL).origin;
+/** A CRM-foglalót keretben beágyazó saját oldal; crm módban a foglalási gombok ide visznek. */
+export const BOOKING_PAGE = '/foglalas';
+
+/** Tiszta alak (a szolgáltató paraméter), hogy a két mód tesztelhető legyen build-változó nélkül. */
+export function bookingUrlFor(provider: 'notino' | 'crm', site: BookingSite): string {
+  if (provider === 'notino') return NOTINO[site];
+  return site === 'any' ? BOOKING_PAGE : `${BOOKING_PAGE}?site=${site}`;
+}
 
 export function bookingUrl(site: BookingSite): string {
-  if (BOOKING_PROVIDER === 'notino') return NOTINO[site];
-  const u = new URL(CRM_BOOKING_URL);
-  if (site !== 'any') u.searchParams.set('site', site);
-  return u.toString();
+  return bookingUrlFor(BOOKING_PROVIDER, site);
 }
 
 /** A Notino új fülön nyílik, a saját foglaló ugyanabban. */
