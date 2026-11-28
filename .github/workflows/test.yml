@@ -61,6 +61,9 @@ jobs:
       - name: Teszt-keszlet
         run: npm --prefix tracking-kit test
 
+      - name: Weboldal-tesztek (booking-frame, link-kapcsolo)
+        run: npm run test:site
+
       # A `typecheck` eddig NEM futott itt -- es emiatt a masteren EszREVETLENUL
       # piros volt (5x TS2345 a `tests/google-clickid.test.ts`-ben, a #68 ota).
       # Egy meglevo, de nem futtatott szerszam pontosan annyit er, mint egy nem

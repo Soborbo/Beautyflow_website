@@ -38,6 +38,8 @@ export default defineConfig({
           '/en/house-rules',
         ]);
         const path = new URL(page).pathname.replace(/\/+$/, '');
+        // A /foglalas csak a CRM-foglalós (előnézeti) buildben él; az éles (notino) build átirányít róla.
+        if (path === '/foglalas' && process.env.PUBLIC_BOOKING_PROVIDER !== 'crm') return false;
         return !noindexPaths.has(path);
       },
       i18n: {

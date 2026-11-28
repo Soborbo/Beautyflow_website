@@ -1,0 +1,78 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { bookingUrl, bookingIsNotino, CRM_BOOKING_ORIGIN, CRM_BOOKING_URL } from '../lib/booking-links';
+import { bookingFallbackUrl, bookingFrameUrl } from '../lib/booking-frame';
+
+// Szándékosan SSR (nem prerender): az éles (notino) build ezt az oldalt a Notino-foglalásra irányítja, a
+// prerenderelt oldal átirányítása csak meta-refresh lenne. Az átirányítás ideiglenes (302): a szolgáltató még váltható.
+export const prerender = false;
+if (bookingIsNotino) return Astro.redirect(bookingUrl('any'), 302);
+
+// A foglalás a CRM-ben él; ez az oldal a saját header és footer alatt keretezi. A keret src-jét a böngésző állítja
+// be (a látogató saját query-je — site, utm, klikk-ID — a CRM-hez el kell hogy jusson); az iframe utáni inline
+// script a modul-scriptek betöltése előtt elindítja a CRM-kérést, így a keret nem késik és az oldal nem ugrik.
+// A tartalék-link szerver-oldalon épül (az oldal SSR), így a noscript-változat is viszi a paramétereket.
+const fallbackHref = bookingFallbackUrl(CRM_BOOKING_URL, Astro.url.search);
+const earlySrc = `document.getElementById('booking-frame').src=(${bookingFrameUrl.toString()})(${JSON.stringify(CRM_BOOKING_URL)},location.search)`;
+---
+
+<Layout
+  title="Online időpontfoglalás | Beautyflow"
+  description="Foglalj időpontot online a Beautyflow Buda vagy Pest szalonjába."
+  newsletter={false}
+>
+  <link slot="head" rel="preconnect" href={CRM_BOOKING_ORIGIN} />
+
+  <section class="bkf">
+    <h1>Online időpontfoglalás</h1>
+    <p class="intro">Válassz szalont, kezelést és időpontot – a foglalás itt, az oldalon belül elintézhető.</p>
+    <iframe id="booking-frame" title="Beautyflow online időpontfoglalás" allow="clipboard-write"></iframe>
+    <script is:inline set:html={earlySrc}></script>
+    <noscript><p class="fallback"><a href={fallbackHref}>Megnyitás új lapon</a></p></noscript>
+    <p class="fallback">Nem töltődik be a foglaló? <a id="booking-fallback" href={fallbackHref} target="_blank" rel="noopener">Megnyitás új lapon</a></p>
+  </section>
+</Layout>
+
+<script>
+  import { bookingFrameHeight, DESKTOP_MIN_WIDTH, readBookingFrameEvent } from '../lib/booking-frame';
+
+  const frame = document.getElementById('booking-frame') as HTMLIFrameElement | null;
+  if (frame) {
+    const header = document.getElementById('main-header');
+    const mobile = () => window.innerWidth < DESKTOP_MIN_WIDTH;
+    let reported: number | null = null;
+    let stepped = false;
+    const apply = () => {
+      frame.style.height = `${bookingFrameHeight(window.innerHeight, header?.offsetHeight ?? 0, stepped ? reported : null)}px`;
+    };
+    const toTop = () => frame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.addEventListener('message', (e) => {
+      const msg = readBookingFrameEvent(e, frame.contentWindow);
+      if (!msg) return;
+      if (msg.kind === 'height') {
+        reported = msg.height;
+        if (stepped) apply();
+        return;
+      }
+      stepped = true;
+      apply();
+      // Új lépés: mobilon mindig a keret tetejére, asztalon csak ha a látogató elgörgetett mellette.
+      if (mobile() || frame.getBoundingClientRect().top < 0) toTop();
+    });
+    window.addEventListener('resize', apply);
+    window.addEventListener('orientationchange', apply);
+  }
+</script>
+
+<style>
+  .bkf { max-width: 1200px; margin: 0 auto; padding: 40px 1rem 64px; --header-h: 60px; }
+  .bkf h1 { margin: 0; font-size: 32px; color: #1f2937; font-family: var(--font-heading, inherit); text-transform: uppercase; }
+  .intro { margin: 8px 0 24px; color: #6b7280; }
+  /* Minden szélességen a keret kitölti a header alatti képernyőt és belül görget, így a foglaló saját ragadós
+     sávjai látszanak (a script a pontos innerHeight-tal finomít). */
+  #booking-frame { display: block; width: 100%; height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); border: 0; scroll-margin-top: var(--header-h); }
+  .fallback { margin: 16px 0 0; font-size: 14px; color: #6b7280; }
+  .fallback a { text-decoration: underline; }
+  @media (min-width: 861px) { .bkf h1 { font-size: 40px; } }
+  @media (min-width: 1024px) { .bkf { --header-h: 72px; } #booking-frame { scroll-margin-top: 96px; } }
+</style>
