@@ -21,7 +21,7 @@ const Heading = headingTag;
   </script>
 )}
 
-<section class="bfh" id="bf-calendar" aria-label="Beautyflow Calendar 2026 adventi nyereményjáték">
+<section class="bfh" id="bf-calendar" data-gate={gate ? "" : undefined} aria-label="Beautyflow Calendar 2026 adventi nyereményjáték">
   <div class="bfh-layer" id="bfh-sparks" aria-hidden="true" style="z-index:1"></div>
   <svg class="bfh-hills" aria-hidden="true" viewBox="0 0 1440 300" preserveAspectRatio="none">
     <path d="M0 150 C 220 70, 420 110, 620 140 C 820 170, 1040 80, 1240 100 C 1340 110, 1400 130, 1440 140 L1440 300 L0 300 Z" fill="#FDF2F6"/>
@@ -54,6 +54,8 @@ const Heading = headingTag;
 
 <style is:global>
 :root[data-bfcal=off] .bfh{display:none}
+/* A HeroSection desktopon -60px-lel a nav alá csúszik; a főoldalon ezt itt kell kiadni, különben rálóg a naptárra. */
+@media (min-width:1024px){.bfh[data-gate]{margin-bottom:60px}}
 .bfh,.bfh *{box-sizing:border-box}
 .bfh{position:relative;width:100%;height:720px;overflow:hidden;background:#FFFFFF;font-family:var(--font-sans);color:#3F3A3D}
 .bfh-layer{position:absolute;inset:0;pointer-events:none}
