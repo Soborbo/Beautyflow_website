@@ -2,6 +2,7 @@
 export const prerender = true;
 
 import Layout from '../layouts/Layout.astro';
+import BeautyflowCalendar from '../components/BeautyflowCalendar.astro';
 
 // Forrás: Beautyflow_Calendar_2026_Jatekszabalyzat (3).pdf (Siska Fanni, Drive, 2026-11-25) — a szöveg szó szerint onnan.
 const prizes = [
@@ -53,6 +54,7 @@ const ig = 'https://www.instagram.com/beautyflow.pro/';
   description="Beautyflow Calendar 2026: 6 nap, 6 ajándék az Instagramon, december 7–12. között. Nyeremények, sorsolás és a teljes játékszabályzat."
   lang="hu"
 >
+  <BeautyflowCalendar />
   <section class="py-16 bg-gradient-to-br from-[#fdf8f6] via-white to-[#f8f4f9]">
     <div class="max-w-4xl mx-auto px-4">
       <h1 class="font-heading text-3xl md:text-4xl text-gray-900 mb-4 uppercase text-center font-bold">
