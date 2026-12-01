@@ -1,199 +1,346 @@
 ---
-// Beautyflow Calendar 2026 advent-fejléc. Dizájn: Siska Fanni (Drive: beautyflow-calendar-header.html).
-// Eltérés az eredetitől: a Google Fonts helyett az oldal saját betűi (GDPR + sebesség),
-// a base64 logók helyett optimalizált webp-k a public/images/calendar/ alatt.
+// Beautyflow Calendar 2026 – adventi popup.
+// Magától felnyílik 2026. dec. 1–12. között (budapesti idő), naponta egyszer; bármely
+// [data-bfcal-open] elemmel újranyitható. Teszt: ?bfcal=open (mai nap) vagy ?bfcal=9 (dec. 9.-et szimulál).
+// Animáció: a doboz beesik, a szalag lecsúszik, az ajtók 3D-ben sorban kinyílnak, a végén konfetti.
 interface Props {
-  /** Csak 2026. dec. 1. 0:00 – dec. 12. 24:00 (Budapest) között látszik. A főoldalon kell. */
-  gate?: boolean;
-  headingTag?: 'h1' | 'h2';
+  /** false: csak gombra nyílik (pl. ahol nem akarunk automatikus felugrást). */
+  auto?: boolean;
 }
-const { gate = false, headingTag = 'h2' } = Astro.props;
-const Heading = headingTag;
+const { auto = true } = Astro.props;
+
+const days = [
+  { d: 7, wd: 'hétfő', logo: 'foxynails', brand: 'Foxy Nails', prize: 'Esztétikai wellness pedikűr és MAKEAR ápolószett' },
+  { d: 8, wd: 'kedd', logo: 'glow-reformer-pilates', brand: 'Glow Reformer Pilates', prize: 'Páros belépő bármelyik csoportos órára' },
+  { d: 9, wd: 'szerda', logo: 'noordia', brand: 'Noordia', prize: '20 000 Ft-os vásárlási utalvány' },
+  { d: 10, wd: 'csütörtök', logo: 'only-your-hair', brand: 'Only Your Hair', prize: '10 000 Ft kedvezmény egy szabadon választott szolgáltatásra' },
+  { d: 11, wd: 'péntek', logo: 'her-budapest', brand: 'HER Budapest', prize: '5 belépő egy HER bulira (21 év felett)' },
+  { d: 12, wd: 'szombat', logo: 'beautyflow', brand: 'Beautyflow', prize: '3 alkalmas White csomag' },
+];
 ---
 
-{gate && (
-  <script is:inline>
-    // Szinkron, a blokk előtt fut: lejárt kampányt villanás és layout-ugrás nélkül rejt el.
-    (function () {
-      var t = Date.now();
-      if (t < Date.UTC(2026, 10, 30, 23) || t >= Date.UTC(2026, 11, 12, 23)) document.documentElement.dataset.bfcal = 'off';
-    })();
-  </script>
-)}
+<div id="bfc" class="bfc" data-auto={auto ? '1' : '0'} hidden>
+  <div class="bfc-backdrop" data-bfc-close></div>
+  <canvas class="bfc-fx" aria-hidden="true"></canvas>
 
-<section class="bfh" id="bf-calendar" data-gate={gate ? "" : undefined} aria-label="Beautyflow Calendar 2026 adventi nyereményjáték">
-  <div class="bfh-layer" id="bfh-sparks" aria-hidden="true" style="z-index:1"></div>
-  <svg class="bfh-hills" aria-hidden="true" viewBox="0 0 1440 300" preserveAspectRatio="none">
-    <path d="M0 150 C 220 70, 420 110, 620 140 C 820 170, 1040 80, 1240 100 C 1340 110, 1400 130, 1440 140 L1440 300 L0 300 Z" fill="#FDF2F6"/>
-    <path d="M0 200 C 260 140, 520 170, 760 190 C 1000 210, 1220 150, 1440 175 L1440 300 L0 300 Z" fill="#FFFFFF"/>
-    <g fill="#F6D9E3"><path d="M110 150 L132 98 L154 150 Z"/><path d="M118 122 L132 86 L146 122 Z"/><path d="M170 160 L186 122 L202 160 Z"/><path d="M1250 128 L1274 72 L1298 128 Z"/><path d="M1258 98 L1274 60 L1290 98 Z"/><path d="M1310 140 L1327 100 L1344 140 Z"/></g>
-    <g fill="#FFFFFF"><path d="M124 104 L132 86 L140 104 Z"/><path d="M1266 80 L1274 60 L1282 80 Z"/></g>
-  </svg>
-  <div class="bfh-content">
-    <div class="bfh-card">
-      <div class="bfh-head">
-        <Heading class="bfh-title">Beautyflow Calendar</Heading>
-        <span class="bfh-year">2026</span>
+  <div class="bfc-stage">
+    <div class="bfc-card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="bfc-title">
+      <button type="button" class="bfc-x" aria-label="Bezárás" data-bfc-close>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+
+      <header class="bfc-head">
+        <h2 id="bfc-title" class="bfc-title">Beautyflow Calendar 2026</h2>
+        <p class="bfc-sub">6 nap, 6 ajándék az Instagramon, dec. 7–12.</p>
+      </header>
+
+      <ol class="bfc-grid">
+        {days.map((x, i) => (
+          <li class="bfc-cell" style={`--i:${i}`}>
+            <button type="button" class="bfc-door-btn" data-day={x.d} aria-label={`December ${x.d}., ${x.wd}`}>
+              <span class="bfc-inside">
+                <img src={`/images/calendar/${x.logo}.webp`} alt={x.brand} width="360" height="240" loading="lazy" decoding="async" />
+              </span>
+              <span class="bfc-door">
+                <span class="bfc-face bfc-front">
+                  <span class="bfc-num">{x.d}</span>
+                  <span class="bfc-mon">dec.</span>
+                </span>
+                <span class="bfc-face bfc-back"></span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <div class="bfc-caption" aria-live="polite">
+        <p class="bfc-cap-day"></p>
+        <p class="bfc-cap-prize"></p>
       </div>
-      <div class="bfh-grid" id="bfh-grid"></div>
-    </div>
-    <div class="bfh-foot">
-      <p class="bfh-cta">Kövess minket az Instagramon, és nyerd meg valamelyiket!</p>
-      <div class="bfh-row">
-        <a class="bfh-date" href="/beautyflowcalendar">A játék december 7–12. között tart</a>
-        <a class="bfh-btn" href="https://www.instagram.com/beautyflow.pro/" target="_blank" rel="noopener">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2678A" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="#C2678A"/></svg>
-          @beautyflow.pro
-        </a>
+
+      <div class="bfc-actions">
+        <a class="bfc-btn bfc-btn-main" href="https://www.instagram.com/beautyflow.pro/" target="_blank" rel="noopener">Követem az Instagramon</a>
+        <a class="bfc-btn bfc-btn-alt" href="/beautyflowcalendar">Nyeremények és szabályzat</a>
+      </div>
+
+      {/* Csomagolás: szalag + masni, nyitáskor lecsúszik */}
+      <div class="bfc-wrap" aria-hidden="true">
+        <span class="bfc-rib bfc-rib-v"></span>
+        <span class="bfc-rib bfc-rib-h"></span>
+        <svg class="bfc-bow" viewBox="0 0 120 70">
+          <path d="M60 36C44 10 14 4 10 20c-4 15 22 22 50 16Z" fill="#c53f75"/>
+          <path d="M60 36C76 10 106 4 110 20c4 15-22 22-50 16Z" fill="#c53f75"/>
+          <path d="M60 36C48 22 26 18 22 24c-3 6 16 12 38 12Z M60 36C72 22 94 18 98 24c3 6-16 12-38 12Z" fill="#a33460" opacity=".55"/>
+          <path d="M56 38 40 66l10-2 6 6 4-30Zm8 0 16 28-10-2-6 6-4-30Z" fill="#a33460"/>
+          <ellipse cx="60" cy="36" rx="9" ry="8" fill="#a33460"/>
+        </svg>
       </div>
     </div>
   </div>
-  <div class="bfh-layer" id="bfh-snow" aria-hidden="true" style="z-index:3"></div>
-  <button type="button" class="bfh-pause" id="bfh-pause" aria-pressed="false">Animáció megállítása</button>
-</section>
+</div>
+
+<script define:vars={{ days }} is:inline>
+  window.__bfcDays = days;
+</script>
 
 <style is:global>
-:root[data-bfcal=off] .bfh{display:none}
-/* A HeroSection desktopon -60px-lel a nav alá csúszik; a főoldalon ezt itt kell kiadni, különben rálóg a naptárra. */
-@media (min-width:1024px){.bfh[data-gate]{margin-bottom:60px}}
-.bfh,.bfh *{box-sizing:border-box}
-.bfh{position:relative;width:100%;height:720px;overflow:hidden;background:#FFFFFF;font-family:var(--font-sans);color:#3F3A3D}
-.bfh-layer{position:absolute;inset:0;pointer-events:none}
-.bfh-hills{position:absolute;left:0;bottom:0;width:100%;height:300px;z-index:0}
-.bfh-content{position:relative;z-index:2;height:100%;padding:36px 24px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
-.bfh-card{width:100%;max-width:580px;background:#FFFFFF;border:1px solid #F5E4EA;border-radius:22px;box-shadow:0 30px 70px rgba(214,130,160,.16);padding:26px 30px 30px;display:flex;flex-direction:column;gap:20px}
-.bfh-head{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
-.bfh .bfh-title{margin:0;width:100%;text-align:center;white-space:nowrap;font-family:var(--font-heading);font-weight:600;font-size:44px;line-height:1.1;color:#3F3A3D}
-.bfh-year{font-size:15px;font-weight:500;letter-spacing:.4em;color:#D07A97;padding-left:.4em}
-.bfh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.bfh-win{position:relative;height:118px;border-radius:14px;overflow:hidden;background:#FFFFFF;box-shadow:inset 0 2px 10px rgba(214,130,160,.16);border:1px solid #F6E6EC}
-.bfh-glow{position:absolute;inset:-10%;border-radius:50%;background:radial-gradient(circle,rgba(244,190,210,.75) 0%,rgba(244,190,210,0) 65%);opacity:0}
-.bfh-logo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0}
-.bfh-logo img{max-width:80%;max-height:80%;object-fit:contain}
-.bfh-door{position:absolute;top:0;height:100%;width:50%}
-.bfh-door.l{left:0;border-radius:14px 0 0 14px;border:1px solid #F3DFE6;border-right-color:#F0D3DD;background:linear-gradient(90deg,#FFFFFF 70%,#FDF1F5 100%)}
-.bfh-door.r{right:0;border-radius:0 14px 14px 0;border:1px solid #F3DFE6;border-left-color:#F0D3DD;background:linear-gradient(270deg,#FFFFFF 70%,#FDF1F5 100%)}
-.bfh-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);font-style:italic;font-weight:600;font-size:44px;line-height:1;color:#D07A97}
-.bfh-foot{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.bfh .bfh-cta{margin:0;font-family:var(--font-heading);font-weight:600;font-size:32px;line-height:1.15;color:#3F3A3D}
-.bfh-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
-.bfh-date{font-size:14px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#8A5566;text-decoration:none}
-.bfh-date:hover{text-decoration:underline}
-.bfh-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:#FFFFFF;border:1px solid #E6B9C8;color:#A44D6F;font-size:14px;font-weight:500;letter-spacing:.06em;text-decoration:none;box-shadow:0 6px 16px rgba(214,130,160,.16)}
-.bfh-btn:hover{color:#7E3550;border-color:#D07A97}
-.bfh-pause{position:absolute;right:12px;bottom:10px;z-index:4;padding:6px 10px;border:0;border-radius:999px;background:rgba(255,255,255,.8);color:#8A5566;font-size:12px;cursor:pointer}
-.bfh-pause:focus-visible{outline:2px solid #D07A97;outline-offset:2px}
-.bfh.is-paused *{animation-play-state:paused!important}
-.bfh-flake{position:absolute;top:0;border-radius:50%;background:#FFFFFF;box-shadow:0 0 4px rgba(214,130,160,.55);animation:bfh-fall linear infinite}
-.bfh-spark{position:absolute;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:bfh-twinkle ease-in-out infinite}
-.is-opening .bfh-door.l{animation:bfh-open-l 2.4s cubic-bezier(.65,0,.35,1) .15s both}
-.is-opening .bfh-door.r{animation:bfh-open-r 2.4s cubic-bezier(.65,0,.35,1) .15s both}
-.is-opening .bfh-logo{animation:bfh-reveal 2s ease-out .7s both}
-.is-opening .bfh-num{animation:bfh-out .6s ease both}
-.is-opening .bfh-glow{animation:bfh-glow 2.2s ease-out .5s both}
-.is-open .bfh-door.l{transform:translateX(-102%)}
-.is-open .bfh-door.r{transform:translateX(102%)}
-.is-open .bfh-logo{opacity:1}
-.is-open .bfh-num{opacity:0}
-.is-closing .bfh-door.l{animation:bfh-close-l 1.8s cubic-bezier(.65,0,.35,1) both}
-.is-closing .bfh-door.r{animation:bfh-close-r 1.8s cubic-bezier(.65,0,.35,1) both}
-.is-closing .bfh-logo{animation:bfh-out .7s ease both}
-.is-closing .bfh-num{animation:bfh-in .6s ease 1.3s both}
-@keyframes bfh-fall{0%{transform:translate3d(0,-30px,0)}50%{transform:translate3d(16px,360px,0)}100%{transform:translate3d(-8px,760px,0)}}
-@keyframes bfh-twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}45%,55%{opacity:1;transform:scale(1) rotate(45deg)}}
-@keyframes bfh-open-l{from{transform:translateX(0)}to{transform:translateX(-102%)}}
-@keyframes bfh-open-r{from{transform:translateX(0)}to{transform:translateX(102%)}}
-@keyframes bfh-close-l{from{transform:translateX(-102%)}to{transform:translateX(0)}}
-@keyframes bfh-close-r{from{transform:translateX(102%)}to{transform:translateX(0)}}
-@keyframes bfh-reveal{0%{opacity:0;transform:scale(.88);filter:blur(8px)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
-@keyframes bfh-out{from{opacity:1}to{opacity:0}}
-@keyframes bfh-in{from{opacity:0}to{opacity:1}}
-@keyframes bfh-glow{0%{opacity:0;transform:scale(.6)}40%{opacity:.9}100%{opacity:0;transform:scale(1.25)}}
-@media (max-width:640px){
-  .bfh{height:auto;min-height:640px}
-  .bfh-content{padding:32px 16px 40px;gap:22px}
-  .bfh-card{padding:20px 16px 20px;gap:16px;border-radius:18px}
-  .bfh .bfh-title{font-size:clamp(22px,7.4vw,34px);letter-spacing:.01em}
-  .bfh-year{font-size:13px}
-  .bfh-grid{gap:12px}
-  .bfh-win{height:auto;aspect-ratio:1/1;border-radius:12px}
-  .bfh-num{font-size:38px}
-  .bfh .bfh-cta{font-size:clamp(24px,6.8vw,30px)}
-  .bfh-date{font-size:12px;letter-spacing:.14em}
-  .bfh-hills{height:200px}
+.bfc{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--font-sans);color:#334155}
+.bfc[hidden]{display:none}
+.bfc-backdrop{position:absolute;inset:0;background:rgba(42,15,30,.72);opacity:0;transition:opacity .45s ease}
+.bfc.is-in .bfc-backdrop{opacity:1}
+.bfc-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.bfc-stage{position:relative;z-index:2;perspective:1400px;width:100%;max-width:560px}
+
+.bfc-card{outline:none;position:relative;background:#fff;border-radius:16px;padding:34px 32px 28px;box-shadow:0 40px 90px rgba(20,5,12,.45);overflow:hidden;transform-origin:50% 100%;opacity:0}
+.bfc.is-in .bfc-card{animation:bfc-drop .95s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes bfc-drop{0%{opacity:0;transform:translateY(80px) rotateX(24deg) scale(.82)}60%{opacity:1}100%{opacity:1;transform:none}}
+.bfc.is-out .bfc-card{animation:bfc-leave .35s ease-in both}
+.bfc.is-out .bfc-backdrop{opacity:0}
+@keyframes bfc-leave{to{opacity:0;transform:translateY(30px) scale(.96)}}
+
+.bfc-x{position:absolute;top:12px;right:12px;z-index:6;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:#6f676e;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.bfc-x:hover{background:#faf0f4;color:#a33460;transform:rotate(90deg)}
+.bfc-x:focus-visible,.bfc-door-btn:focus-visible,.bfc-btn:focus-visible{outline:2px solid #c53f75;outline-offset:3px}
+
+.bfc-head{text-align:center;margin-bottom:22px}
+.bfc-title{margin:0;font-family:var(--font-heading);font-weight:600;font-size:clamp(30px,6.4vw,42px);line-height:1.05;color:#1e293b;text-wrap:balance}
+.bfc-sub{margin:8px 0 0;font-size:15px;line-height:1.5;color:#6f676e;text-wrap:pretty}
+.bfc-head>*{opacity:0}
+.bfc.is-unwrapped .bfc-head>*{animation:bfc-up .8s cubic-bezier(.2,.7,.2,1) both}
+.bfc.is-unwrapped .bfc-sub{animation-delay:.12s}
+@keyframes bfc-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.bfc-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bfc-cell{perspective:700px}
+.bfc-door-btn{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;background:none;cursor:pointer;border-radius:8px}
+.bfc-inside{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#faf0f4;box-shadow:inset 0 3px 12px rgba(163,52,96,.18);overflow:hidden}
+.bfc-inside img{max-width:76%;max-height:68%;object-fit:contain;opacity:0;transform:scale(.8);transition:opacity .6s ease .35s,transform .8s cubic-bezier(.2,1.3,.4,1) .3s}
+.bfc-door{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.6,0,.25,1),opacity .35s ease}
+.bfc-face{position:absolute;inset:0;border-radius:8px;backface-visibility:hidden}
+.bfc-front{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#c53f75;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 16px rgba(163,52,96,.28)}
+.bfc-front::before{content:"";position:absolute;inset:6px;border:1px solid rgba(255,255,255,.35);border-radius:5px}
+.bfc-front::after{content:"";position:absolute;right:10px;top:50%;width:5px;height:16px;margin-top:-8px;border-radius:3px;background:rgba(255,255,255,.55)}
+.bfc-num{font-family:var(--font-heading);font-weight:600;font-size:clamp(30px,7vw,44px);line-height:1}
+.bfc-mon{font-size:12px;opacity:.85}
+.bfc-back{transform:rotateY(180deg);background:#f3dde6}
+/* A kinyílt ajtó a fordulat végén eltűnik, hogy ne lógjon rá a szomszéd ablakra */
+.bfc-cell.is-open .bfc-door{transform:rotateY(-105deg);opacity:0;transition:transform 1s cubic-bezier(.6,0,.25,1),opacity .35s ease .6s}
+.bfc-cell.is-open .bfc-inside img{opacity:1;transform:none}
+.bfc-cell.is-today .bfc-inside{box-shadow:inset 0 0 0 2px #c53f75,inset 0 3px 12px rgba(163,52,96,.18)}
+.bfc-cell.is-active .bfc-inside{background:#fff;box-shadow:inset 0 0 0 2px #c53f75}
+@media (hover:hover) and (pointer:fine){
+  .bfc-cell:not(.is-open) .bfc-door-btn:hover .bfc-door{transform:rotateY(-16deg)}
+  .bfc-cell.is-open .bfc-door-btn:hover .bfc-inside img{transform:scale(1.06)}
 }
-@media (prefers-reduced-motion:reduce){.bfh-flake,.bfh-spark,.bfh-pause{display:none}}
+.bfc-cell.is-locked .bfc-door{animation:bfc-shake .5s ease}
+@keyframes bfc-shake{20%,60%{transform:rotateY(-10deg)}40%,80%{transform:rotateY(-4deg)}}
+
+.bfc-caption{min-height:74px;margin:20px 0 18px;text-align:center}
+.bfc-caption p{margin:0}
+.bfc-cap-day{font-family:var(--font-heading);font-weight:600;font-size:22px;color:#c53f75;line-height:1.2}
+.bfc-cap-prize{margin-top:4px!important;font-size:15px;line-height:1.5;color:#334155;text-wrap:pretty}
+.bfc-caption.is-swap{animation:bfc-up .5s cubic-bezier(.2,.7,.2,1) both}
+
+.bfc-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;opacity:0}
+.bfc.is-done .bfc-actions{animation:bfc-up .7s cubic-bezier(.2,.7,.2,1) both}
+.bfc-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 14px;border-radius:4px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;text-align:center;text-decoration:none;color:#fff;transition:transform .2s,box-shadow .2s,background-color .2s}
+.bfc-btn-main{background:#c53f75;box-shadow:0 8px 20px rgba(197,63,117,.35)}
+.bfc-btn-main:hover{background:#a33460}
+.bfc-btn-alt{background:#1e293b}
+.bfc-btn-alt:hover{background:#0f172a}
+.bfc-btn:hover{transform:translateY(-2px);color:#fff}
+.bfc-btn:active{transform:scale(.97)}
+.bfc-btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .6s}
+.bfc-btn:hover::after{left:120%}
+
+/* Szalag + masni */
+.bfc-wrap{position:absolute;inset:0;z-index:5;pointer-events:none}
+.bfc-rib{position:absolute;background:#c53f75;box-shadow:0 0 0 1px rgba(163,52,96,.2)}
+.bfc-rib-v{left:50%;top:0;bottom:0;width:30px;margin-left:-15px;background:linear-gradient(90deg,#a33460,#d9578b 45%,#c53f75)}
+.bfc-rib-h{top:46%;left:0;right:0;height:30px;background:linear-gradient(180deg,#a33460,#d9578b 45%,#c53f75)}
+.bfc-bow{position:absolute;left:50%;top:46%;width:132px;margin:-50px 0 0 -66px;filter:drop-shadow(0 6px 10px rgba(80,20,45,.3))}
+.bfc-card::before{content:"";position:absolute;inset:0;z-index:4;background:#fff;pointer-events:none}
+.bfc.is-unwrapped .bfc-card::before{animation:bfc-fade .5s ease .15s both}
+.bfc.is-unwrapped .bfc-rib-v{animation:bfc-rib-v .7s cubic-bezier(.6,0,.3,1) both}
+.bfc.is-unwrapped .bfc-rib-h{animation:bfc-rib-h .7s cubic-bezier(.6,0,.3,1) .05s both}
+.bfc.is-unwrapped .bfc-bow{animation:bfc-bow .75s cubic-bezier(.3,0,.3,1) both}
+@keyframes bfc-fade{to{opacity:0}}
+@keyframes bfc-rib-v{to{transform:translateY(110%) ;opacity:0}}
+@keyframes bfc-rib-h{to{transform:translateX(-110%);opacity:0}}
+@keyframes bfc-bow{30%{transform:scale(1.15) rotate(-6deg)}100%{transform:translateY(-160px) scale(.6) rotate(18deg);opacity:0}}
+
+html.bfc-lock{overflow:hidden}
+
+@media (max-width:480px){
+  .bfc{padding:12px}
+  .bfc-card{padding:48px 16px 18px;border-radius:14px}
+  .bfc-grid{gap:9px}
+  .bfc-door-btn{aspect-ratio:1/1}
+  .bfc-caption{min-height:84px;margin:16px 0 14px}
+  .bfc-cap-day{font-size:20px}
+  .bfc-actions{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .bfc *,.bfc *::before,.bfc *::after{animation:none!important;transition:none!important}
+  .bfc-card,.bfc-head>*,.bfc-actions{opacity:1}
+  .bfc-backdrop{opacity:1}
+  .bfc-wrap,.bfc-card::before{display:none}
+}
 </style>
 
 <script>
-  const root = document.getElementById('bf-calendar');
-  if (root && getComputedStyle(root).display !== 'none') {
-    const LOGOS = [
-      { name: 'Foxy Nails', src: '/images/calendar/foxynails.webp' },
-      { name: 'Glow Reformer Pilates', src: '/images/calendar/glow-reformer-pilates.webp' },
-      { name: 'Noordia', src: '/images/calendar/noordia.webp' },
-      { name: 'Only Your Hair', src: '/images/calendar/only-your-hair.webp' },
-      { name: 'HER Budapest', src: '/images/calendar/her-budapest.webp' },
-      { name: 'Beautyflow', src: '/images/calendar/beautyflow.webp' },
-    ];
-    const NUMS = [4, 1, 6, 3, 5, 2];
-    const STEP_MS = 2800;
-    let seed = 23;
-    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  type Day = { d: number; wd: string; brand: string; prize: string };
+  const root = document.getElementById('bfc') as HTMLElement | null;
+  const DAYS: Day[] = (window as any).__bfcDays || [];
+  const SEEN_KEY = 'bf_cal_seen';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const snow = document.getElementById('bfh-snow')!;
-    const sparks = document.getElementById('bfh-sparks')!;
-    for (let i = 0; i < 60; i++) {
-      const f = document.createElement('span'), s = 2 + Math.round(rnd() * 6);
-      f.className = 'bfh-flake';
-      f.style.cssText = `left:${(rnd() * 100).toFixed(2)}%;width:${s}px;height:${s}px;opacity:${(0.75 + rnd() * 0.25).toFixed(2)};animation-duration:${(9 + rnd() * 10).toFixed(1)}s;animation-delay:-${(rnd() * 19).toFixed(1)}s;${s > 6 ? 'filter:blur(1px);' : ''}`;
-      snow.appendChild(f);
-    }
-    for (let k = 0; k < 34; k++) {
-      const p = document.createElement('span'), z = 6 + Math.round(rnd() * 8);
-      p.className = 'bfh-spark';
-      p.style.cssText = `top:${(8 + rnd() * 88).toFixed(1)}%;left:${(rnd() * 100).toFixed(2)}%;width:${z}px;height:${z}px;background:${rnd() < 0.5 ? '#EBB3C6' : '#F4CBD8'};animation-duration:${(2.4 + rnd() * 3).toFixed(1)}s;animation-delay:-${(rnd() * 5).toFixed(1)}s`;
-      sparks.appendChild(p);
+  // Mai nap Budapesten: {y, m, d}
+  function budapestToday() {
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Budapest', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const g = (t: string) => Number(p.find((x) => x.type === t)?.value);
+    return { y: g('year'), m: g('month'), d: g('day') };
+  }
+
+  if (root) {
+    const param = new URLSearchParams(location.search).get('bfcal');
+    const real = budapestToday();
+    // Kampányon belüli "ma": dec. 7–12. között a valódi nap; teszthez ?bfcal=9
+    const sim = param && /^\d+$/.test(param) ? Number(param) : null;
+    const inDecember = real.y === 2026 && real.m === 12;
+    const today = sim ?? (inDecember ? real.d : 0);
+    // Dec. 7. előtt előzetes: minden ajtó kinyílik. Utána csak a mai és a korábbiak.
+    const teaser = today < 7 || today > 12;
+    const openable = (d: number) => teaser || d <= today;
+
+    const cells = [...root.querySelectorAll<HTMLLIElement>('.bfc-cell')];
+    const btns = cells.map((c) => c.querySelector<HTMLButtonElement>('.bfc-door-btn')!);
+    const cap = root.querySelector<HTMLElement>('.bfc-caption')!;
+    const capDay = root.querySelector<HTMLElement>('.bfc-cap-day')!;
+    const capPrize = root.querySelector<HTMLElement>('.bfc-cap-prize')!;
+    const canvas = root.querySelector<HTMLCanvasElement>('.bfc-fx')!;
+    let timers: number[] = [];
+    let lastFocus: Element | null = null;
+
+    const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
+
+    function showCaption(i: number, locked = false) {
+      const x = DAYS[i];
+      capDay.textContent = `December ${x.d}., ${x.wd}`;
+      capPrize.textContent = locked ? `Ez az ajtó december ${x.d}-én nyílik ki.` : `${x.brand}: ${x.prize}`;
+      cells.forEach((c, k) => c.classList.toggle('is-active', k === i && !locked));
+      cap.classList.remove('is-swap'); void cap.offsetWidth; cap.classList.add('is-swap');
     }
 
-    const shuffle = (a: number[]) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const grid = document.getElementById('bfh-grid')!;
-    const wins: HTMLDivElement[] = [];
-    for (let w = 0; w < 6; w++) {
-      const el = document.createElement('div');
-      el.className = 'bfh-win';
-      el.innerHTML = `<div class="bfh-glow" aria-hidden="true"></div><div class="bfh-logo"><img alt="" width="360" height="240" decoding="async"></div><div class="bfh-door l"></div><div class="bfh-door r"></div><div class="bfh-num" aria-hidden="true">${NUMS[w]}</div>`;
-      grid.appendChild(el); wins.push(el);
-    }
-    let phase = ['closed', 'closed', 'closed', 'closed', 'closed', 'closed'], hold = 0;
-    const assign = () => {
-      const order = shuffle([0, 1, 2, 3, 4, 5]);
-      wins.forEach((el, i) => { const img = el.querySelector('img')!; img.src = LOGOS[order[i]].src; img.alt = LOGOS[order[i]].name; });
-    };
-    const paint = () => wins.forEach((el, i) => { el.className = 'bfh-win is-' + phase[i]; });
-    const step = () => {
-      phase = phase.map((p) => (p === 'opening' ? 'open' : p === 'closing' ? 'closed' : p));
-      const closed: number[] = []; phase.forEach((p, i) => { if (p === 'closed') closed.push(i); });
-      if (hold === 0 && closed.length) phase[closed[Math.floor(Math.random() * closed.length)]] = 'opening';
-      else if (hold < 2) hold++;
-      else if (hold === 2) { phase = phase.map(() => 'closing'); hold = 3; }
-      else { assign(); hold = 0; }
-      paint();
-    };
-    assign(); paint();
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      phase = phase.map(() => 'open'); paint();
-    } else {
-      let timer: number | undefined = window.setInterval(step, STEP_MS);
-      const btn = document.getElementById('bfh-pause')!;
-      btn.addEventListener('click', () => {
-        const paused = timer !== undefined;
-        if (paused) { clearInterval(timer); timer = undefined; } else timer = window.setInterval(step, STEP_MS);
-        root.classList.toggle('is-paused', paused);
-        btn.setAttribute('aria-pressed', String(paused));
-        btn.textContent = paused ? 'Animáció indítása' : 'Animáció megállítása';
+    function confetti(fromEl: Element) {
+      if (reduced) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+      ctx.scale(dpr, dpr);
+      const r = fromEl.getBoundingClientRect();
+      const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+      const colors = ['#c53f75', '#e58fb1', '#f6d6e2', '#d4a95a', '#ffffff', '#a33460'];
+      const parts = Array.from({ length: 150 }, () => {
+        const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9;
+        return { x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, w: 5 + Math.random() * 6, h: 3 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, c: colors[(Math.random() * colors.length) | 0], life: 0 };
       });
+      const t0 = performance.now();
+      const tick = (t: number) => {
+        const el = t - t0;
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        for (const p of parts) {
+          p.vy += .28; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save(); ctx.globalAlpha = Math.max(0, 1 - el / 2600);
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 2)) + 1);
+          ctx.restore();
+        }
+        if (el < 2600 && !root!.hidden) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, innerWidth, innerHeight);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function trapTab(e: KeyboardEvent) {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...root!.querySelectorAll<HTMLElement>('button, a[href]')];
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+
+    function open() {
+      if (!root!.hidden) return;
+      lastFocus = document.activeElement;
+      timers.forEach(clearTimeout); timers = [];
+      root!.className = 'bfc';
+      cells.forEach((c) => c.classList.remove('is-open', 'is-active', 'is-today'));
+      capDay.textContent = ''; capPrize.textContent = '';
+      root!.hidden = false;
+      document.documentElement.classList.add('bfc-lock');
+      document.documentElement.dataset.bfcalShown = '1'; // a hírlevél-popup ilyenkor nem ugrik fel
+      document.addEventListener('keydown', trapTab);
+      root!.querySelector<HTMLElement>('.bfc-card')!.focus({ preventScroll: true });
+
+      const order = DAYS.map((_, i) => i).filter((i) => openable(DAYS[i].d));
+      const todayIdx = DAYS.findIndex((x) => x.d === today);
+      if (todayIdx >= 0) cells[todayIdx].classList.add('is-today');
+      const finalIdx = teaser ? order[order.length - 1] : todayIdx;
+
+      if (reduced) {
+        root!.classList.add('is-in', 'is-unwrapped', 'is-done');
+        order.forEach((i) => cells[i].classList.add('is-open'));
+        showCaption(finalIdx);
+        return;
+      }
+      requestAnimationFrame(() => root!.classList.add('is-in'));
+      later(() => root!.classList.add('is-unwrapped'), 750);
+      const START = 1500, STEP = 330;
+      order.forEach((i, k) => later(() => { cells[i].classList.add('is-open'); showCaption(i); }, START + k * STEP));
+      const end = START + order.length * STEP + 650;
+      later(() => { showCaption(finalIdx); confetti(btns[finalIdx]); root!.classList.add('is-done'); }, end);
+    }
+
+    function close() {
+      if (root!.hidden) return;
+      timers.forEach(clearTimeout); timers = [];
+      document.removeEventListener('keydown', trapTab);
+      root!.classList.add('is-out');
+      window.setTimeout(() => {
+        root!.hidden = true;
+        document.documentElement.classList.remove('bfc-lock');
+        (lastFocus as HTMLElement | null)?.focus?.({ preventScroll: true });
+      }, reduced ? 0 : 340);
+    }
+
+    btns.forEach((b, i) => b.addEventListener('click', () => {
+      const c = cells[i];
+      if (!openable(DAYS[i].d)) {
+        c.classList.remove('is-locked'); void c.offsetWidth; c.classList.add('is-locked');
+        showCaption(i, true);
+        return;
+      }
+      c.classList.add('is-open');
+      showCaption(i);
+    }));
+    // Az aloldalon a "Nyeremények és szabályzat" gomb csak bezár (már ott vagyunk)
+    if (location.pathname.replace(/\/$/, '') === '/beautyflowcalendar') root.querySelector('.bfc-btn-alt')!.setAttribute('data-bfc-close', '');
+    root.querySelectorAll('[data-bfc-close]').forEach((el) => el.addEventListener('click', (e) => { if ((el as HTMLElement).tagName === 'A') e.preventDefault(); close(); }));
+    document.querySelectorAll('[data-bfcal-open]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); open(); }));
+
+    // Automatikus felnyílás: dec. 1–12., naponta egyszer (vagy ?bfcal teszthez mindig)
+    const stamp = `${real.y}-${real.m}-${real.d}`;
+    let seen = false;
+    try { seen = localStorage.getItem(SEEN_KEY) === stamp; } catch { /* privát mód */ }
+    const inWindow = inDecember && real.d >= 1 && real.d <= 12;
+    if (param || (root.dataset.auto === '1' && inWindow && !seen)) {
+      window.setTimeout(() => {
+        open();
+        try { localStorage.setItem(SEEN_KEY, stamp); } catch { /* privát mód */ }
+      }, param ? 300 : 1800);
     }
   }
 </script>
