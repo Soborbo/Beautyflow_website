@@ -10,12 +10,12 @@ interface Props {
 const { auto = true } = Astro.props;
 
 const days = [
-  { d: 7, wd: 'hétfő', logo: 'foxynails', brand: 'Foxy Nails', prize: 'Esztétikai wellness pedikűr és MAKEAR ápolószett' },
-  { d: 8, wd: 'kedd', logo: 'glow-reformer-pilates', brand: 'Glow Reformer Pilates', prize: 'Páros belépő bármelyik csoportos órára' },
-  { d: 9, wd: 'szerda', logo: 'noordia', brand: 'Noordia', prize: '20 000 Ft-os vásárlási utalvány' },
-  { d: 10, wd: 'csütörtök', logo: 'only-your-hair', brand: 'Only Your Hair', prize: '10 000 Ft kedvezmény egy szabadon választott szolgáltatásra' },
-  { d: 11, wd: 'péntek', logo: 'her-budapest', brand: 'HER Budapest', prize: '5 belépő egy HER bulira (21 év felett)' },
-  { d: 12, wd: 'szombat', logo: 'beautyflow', brand: 'Beautyflow', prize: '3 alkalmas White csomag' },
+  { d: 7, wd: 'hétfő', logo: 'foxynails', brand: 'Foxy Nails' },
+  { d: 8, wd: 'kedd', logo: 'glow-reformer-pilates', brand: 'Glow Reformer Pilates' },
+  { d: 9, wd: 'szerda', logo: 'noordia', brand: 'Noordia' },
+  { d: 10, wd: 'csütörtök', logo: 'only-your-hair', brand: 'Only Your Hair' },
+  { d: 11, wd: 'péntek', logo: 'her-budapest', brand: 'HER Budapest' },
+  { d: 12, wd: 'szombat', logo: 'beautyflow', brand: 'Beautyflow' },
 ];
 ---
 
@@ -54,13 +54,12 @@ const days = [
       </ol>
 
       <div class="bfc-caption" aria-live="polite">
-        <p class="bfc-cap-day"></p>
-        <p class="bfc-cap-prize"></p>
+        <p class="bfc-cap">A napi nyereményt mindig az Instagramon mutatjuk meg.</p>
       </div>
 
       <div class="bfc-actions">
         <a class="bfc-btn bfc-btn-main" href="https://www.instagram.com/beautyflow.pro/" target="_blank" rel="noopener">Követem az Instagramon</a>
-        <a class="bfc-btn bfc-btn-alt" href="/beautyflowcalendar">Nyeremények és szabályzat</a>
+        <a class="bfc-btn bfc-btn-alt" href="/beautyflowcalendar">Játékszabályzat</a>
       </div>
 
       {/* Csomagolás: szalag + masni, nyitáskor lecsúszik */}
@@ -127,7 +126,6 @@ const days = [
 .bfc-cell.is-open .bfc-door{transform:rotateY(-105deg);opacity:0;transition:transform 1s cubic-bezier(.6,0,.25,1),opacity .35s ease .6s}
 .bfc-cell.is-open .bfc-inside img{opacity:1;transform:none}
 .bfc-cell.is-today .bfc-inside{box-shadow:inset 0 0 0 2px #c53f75,inset 0 3px 12px rgba(163,52,96,.18)}
-.bfc-cell.is-active .bfc-inside{background:#fff;box-shadow:inset 0 0 0 2px #c53f75}
 @media (hover:hover) and (pointer:fine){
   .bfc-cell:not(.is-open) .bfc-door-btn:hover .bfc-door{transform:rotateY(-16deg)}
   .bfc-cell.is-open .bfc-door-btn:hover .bfc-inside img{transform:scale(1.06)}
@@ -135,10 +133,9 @@ const days = [
 .bfc-cell.is-locked .bfc-door{animation:bfc-shake .5s ease}
 @keyframes bfc-shake{20%,60%{transform:rotateY(-10deg)}40%,80%{transform:rotateY(-4deg)}}
 
-.bfc-caption{min-height:74px;margin:20px 0 18px;text-align:center}
-.bfc-caption p{margin:0}
-.bfc-cap-day{font-family:var(--font-heading);font-weight:600;font-size:22px;color:#c53f75;line-height:1.2}
-.bfc-cap-prize{margin-top:4px!important;font-size:15px;line-height:1.5;color:#334155;text-wrap:pretty}
+.bfc-caption{margin:22px 0 18px;text-align:center;opacity:0}
+.bfc.is-done .bfc-caption{animation:bfc-up .7s cubic-bezier(.2,.7,.2,1) both}
+.bfc-cap{margin:0;font-family:var(--font-heading);font-weight:600;font-size:22px;line-height:1.3;color:#c53f75;text-wrap:balance}
 .bfc-caption.is-swap{animation:bfc-up .5s cubic-bezier(.2,.7,.2,1) both}
 
 .bfc-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;opacity:0}
@@ -176,20 +173,20 @@ html.bfc-lock{overflow:hidden}
   .bfc-card{padding:48px 16px 18px;border-radius:14px}
   .bfc-grid{gap:9px}
   .bfc-door-btn{aspect-ratio:1/1}
-  .bfc-caption{min-height:84px;margin:16px 0 14px}
-  .bfc-cap-day{font-size:20px}
+  .bfc-caption{margin:18px 0 14px}
+  .bfc-cap{font-size:20px}
   .bfc-actions{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
   .bfc *,.bfc *::before,.bfc *::after{animation:none!important;transition:none!important}
-  .bfc-card,.bfc-head>*,.bfc-actions{opacity:1}
+  .bfc-card,.bfc-head>*,.bfc-actions,.bfc-caption{opacity:1}
   .bfc-backdrop{opacity:1}
   .bfc-wrap,.bfc-card::before{display:none}
 }
 </style>
 
 <script>
-  type Day = { d: number; wd: string; brand: string; prize: string };
+  type Day = { d: number; wd: string; brand: string };
   const root = document.getElementById('bfc') as HTMLElement | null;
   const DAYS: Day[] = (window as any).__bfcDays || [];
   const SEEN_KEY = 'bf_cal_seen';
@@ -216,20 +213,21 @@ html.bfc-lock{overflow:hidden}
     const cells = [...root.querySelectorAll<HTMLLIElement>('.bfc-cell')];
     const btns = cells.map((c) => c.querySelector<HTMLButtonElement>('.bfc-door-btn')!);
     const cap = root.querySelector<HTMLElement>('.bfc-caption')!;
-    const capDay = root.querySelector<HTMLElement>('.bfc-cap-day')!;
-    const capPrize = root.querySelector<HTMLElement>('.bfc-cap-prize')!;
+    const capText = root.querySelector<HTMLElement>('.bfc-cap')!;
+    const TEASER = capText.textContent!;
+    let capTimer = 0;
     const canvas = root.querySelector<HTMLCanvasElement>('.bfc-fx')!;
     let timers: number[] = [];
     let lastFocus: Element | null = null;
 
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
 
-    function showCaption(i: number, locked = false) {
-      const x = DAYS[i];
-      capDay.textContent = `December ${x.d}., ${x.wd}`;
-      capPrize.textContent = locked ? `Ez az ajtó december ${x.d}-én nyílik ki.` : `${x.brand}: ${x.prize}`;
-      cells.forEach((c, k) => c.classList.toggle('is-active', k === i && !locked));
+    // Zárt (jövőbeli) ajtóra kattintva pár másodpercre kiírjuk, mikor nyílik, aztán vissza a teaser
+    function showLocked(i: number) {
+      capText.textContent = `Ez az ajtó december ${DAYS[i].d}-én nyílik ki.`;
       cap.classList.remove('is-swap'); void cap.offsetWidth; cap.classList.add('is-swap');
+      clearTimeout(capTimer);
+      capTimer = window.setTimeout(() => { capText.textContent = TEASER; }, 2600);
     }
 
     function confetti(fromEl: Element) {
@@ -277,8 +275,8 @@ html.bfc-lock{overflow:hidden}
       lastFocus = document.activeElement;
       timers.forEach(clearTimeout); timers = [];
       root!.className = 'bfc';
-      cells.forEach((c) => c.classList.remove('is-open', 'is-active', 'is-today'));
-      capDay.textContent = ''; capPrize.textContent = '';
+      cells.forEach((c) => c.classList.remove('is-open', 'is-today'));
+      capText.textContent = TEASER;
       root!.hidden = false;
       document.documentElement.classList.add('bfc-lock');
       document.documentElement.dataset.bfcalShown = '1'; // a hírlevél-popup ilyenkor nem ugrik fel
@@ -293,15 +291,14 @@ html.bfc-lock{overflow:hidden}
       if (reduced) {
         root!.classList.add('is-in', 'is-unwrapped', 'is-done');
         order.forEach((i) => cells[i].classList.add('is-open'));
-        showCaption(finalIdx);
         return;
       }
       requestAnimationFrame(() => root!.classList.add('is-in'));
       later(() => root!.classList.add('is-unwrapped'), 750);
       const START = 1500, STEP = 330;
-      order.forEach((i, k) => later(() => { cells[i].classList.add('is-open'); showCaption(i); }, START + k * STEP));
+      order.forEach((i, k) => later(() => cells[i].classList.add('is-open'), START + k * STEP));
       const end = START + order.length * STEP + 650;
-      later(() => { showCaption(finalIdx); confetti(btns[finalIdx]); root!.classList.add('is-done'); }, end);
+      later(() => { confetti(btns[finalIdx]); root!.classList.add('is-done'); }, end);
     }
 
     function close() {
@@ -320,13 +317,12 @@ html.bfc-lock{overflow:hidden}
       const c = cells[i];
       if (!openable(DAYS[i].d)) {
         c.classList.remove('is-locked'); void c.offsetWidth; c.classList.add('is-locked');
-        showCaption(i, true);
+        showLocked(i);
         return;
       }
       c.classList.add('is-open');
-      showCaption(i);
     }));
-    // Az aloldalon a "Nyeremények és szabályzat" gomb csak bezár (már ott vagyunk)
+    // Az aloldalon a "Játékszabályzat" gomb csak bezár (már ott vagyunk)
     if (location.pathname.replace(/\/$/, '') === '/beautyflowcalendar') root.querySelector('.bfc-btn-alt')!.setAttribute('data-bfc-close', '');
     root.querySelectorAll('[data-bfc-close]').forEach((el) => el.addEventListener('click', (e) => { if ((el as HTMLElement).tagName === 'A') e.preventDefault(); close(); }));
     document.querySelectorAll('[data-bfcal-open]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); open(); }));
