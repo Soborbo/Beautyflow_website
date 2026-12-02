@@ -211,7 +211,8 @@
 
   function remember(value: string): void {
     try {
-      localStorage.setItem(storageKey(), value);
+      // A feliratkozás végleges (közös lista); csak a bezárás kampányfüggő.
+      localStorage.setItem(value === 'subscribed' ? STORAGE_KEY : storageKey(), value);
     } catch {
       /* privát mód / kikapcsolt storage — nem baj */
     }
