@@ -12,6 +12,7 @@ import TreatmentsSection from '../components/TreatmentsSection.astro';
 import TestimonialsSection from '../components/TestimonialsSection.astro';
 import WhyChooseUsSection from '../components/WhyChooseUsSection.astro';
 import SecondaryHero from '../components/SecondaryHero.astro';
+import BeautyflowCalendar from '../components/BeautyflowCalendar.astro';
 
 const localBusinessSchema = {
   "@context": "https://schema.org",
@@ -77,6 +78,7 @@ const webSiteSchema = {
 >
   <script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(webSiteSchema)} />
+  <BeautyflowCalendar />
   <HeroSection />
   <ConsultationSection />
   <AtmosphereSection />

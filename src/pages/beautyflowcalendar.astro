@@ -1,0 +1,221 @@
+---
+export const prerender = true;
+
+import Layout from '../layouts/Layout.astro';
+import BeautyflowCalendar from '../components/BeautyflowCalendar.astro';
+
+// Forrás: Beautyflow_Calendar_2026_Jatekszabalyzat (3).pdf (Siska Fanni, Drive, 2026-11-25) — a szöveg szó szerint onnan.
+const prizes = [
+  {
+    day: '1. nap – dec. 7. (hétfő)',
+    prize: '1 db esztétikai wellness pedikűr (13 000 Ft; géllakkot nem tartalmaz, más szolgáltatásra nem váltható) + 1 db MAKEAR kéz- és testradír parfüm illattal, 200 ml (4 990 Ft) + 1 db MAKEAR körömápoló szérum parfüm illattal, 10 ml (1 990 Ft); a termékeket a pedikűr alkalmával adja át a Partner; beváltható 2027. január 31-ig (1135 Budapest, Reitter Ferenc u. 90.) – lásd 6.7.',
+    sponsor: 'Virág Kincső egyéni vállalkozó – Foxy Nails (@foxynails_by_viragkincso)',
+    value: '20 980 Ft',
+  },
+  {
+    day: '2. nap – dec. 8. (kedd)',
+    prize: '1 db két fő részére szóló (páros) belépő a Partner bármely csoportos órájára; a két személynek egyszerre kell érkeznie; beváltható 2027. január 31-ig (1116 Budapest, Vegyész u. 10., 1. em. 2.)',
+    sponsor: 'PEVO Partners Kft. – Glow Reformer Pilates (@glow.reformer.pilates)',
+    value: '15 000 Ft',
+  },
+  {
+    day: '3. nap – dec. 9. (szerda)',
+    prize: '20 000 Ft értékű kedvezmény (utalvány), amely a Partner bruttó fogyasztói áraiból kerül levonásra; lejárat nélkül; beváltható a Partner webshopjában és showroomjában; más kedvezménnyel nem vonható össze, minimális vásárlási érték nincs. Karácsony előtti kézbesítéshez házhozszállításnál 2026. december 18-ig, a showroomban történő személyes átvételnél december 23-ig lehet rendelni.',
+    sponsor: 'Clear-Diamonds Zrt. – Noordia (@noordia_official)',
+    value: '20 000 Ft',
+  },
+  {
+    day: '4. nap – dec. 10. (csütörtök)',
+    prize: '10 000 Ft értékű kedvezmény egy, a nyertes által választott szolgáltatás árából (nem érvényes a Cocochoco hajegyenesítésre és a hajhosszabbításra); beváltható 2027. május 31-ig a Blab szépségszalonban (1116 Budapest, Fehérvári út 169–178/A)',
+    sponsor: 'Roma Gréta egyéni vállalkozó – Only Your Hair (@only_your_hair)',
+    value: '10 000 Ft',
+  },
+  {
+    day: '5. nap – dec. 11. (péntek)',
+    prize: '5 db belépő (kupon) egy, a nyertes által választott HER bulira – 6 hónapig érvényes; kizárólag 21 év felettieknek (lásd 2.5. és 6.6.)',
+    sponsor: 'HER. Collective Kft. (@her.budapest)',
+    value: '32 500 Ft (5 × 6 500 Ft)',
+  },
+  {
+    day: '6. nap – dec. 12. (szombat)',
+    prize: '3 alkalmas White csomag (3 × 26 000 Ft, 5% bérletkedvezménnyel); a beváltást – legalább az első alkalom igénybevételét – 2027. február 28-ig meg kell kezdeni, a további alkalmak időpontját a nyertes a Szervezővel egyezteti; beváltható a Beautyflow mindkét szalonjában',
+    sponsor: 'Beautyflow (@beautyflow.pro) – Szervező',
+    value: '74 100 Ft',
+  },
+];
+
+const h2 = 'font-heading text-xl text-gray-900 mb-4 uppercase font-bold';
+const p = 'text-gray-600 leading-relaxed';
+const ig = 'https://www.instagram.com/beautyflow.pro/';
+---
+
+<Layout
+  title="Beautyflow Calendar 2026 – Játékszabályzat | Beautyflow"
+  description="Beautyflow Calendar 2026: 6 nap, 6 ajándék az Instagramon, december 7–12. között. Nyeremények, sorsolás és a teljes játékszabályzat."
+  lang="hu"
+>
+  <BeautyflowCalendar />
+  <section class="py-16 bg-gradient-to-br from-[#fdf8f6] via-white to-[#f8f4f9]">
+    <div class="max-w-4xl mx-auto px-4">
+      <h1 class="font-heading text-3xl md:text-4xl text-gray-900 mb-4 uppercase text-center font-bold">
+        Beautyflow Calendar 2026
+      </h1>
+      <p class="text-center text-gray-600 mb-2">6 nap, 6 ajándék, nőktől nőknek – december 7–12. között az Instagramon.</p>
+      <p class="text-center mb-12">
+        <a href={ig} target="_blank" rel="noopener" class="text-[#c53f75] underline font-semibold">@beautyflow.pro</a>
+      </p>
+      <p class="text-center -mt-6 mb-12" data-bfcal-wrap hidden>
+        <button type="button" data-bfcal-open class="btn btn-primary">Nyisd ki a naptárt</button>
+      </p>
+
+      <div class="bg-white rounded-2xl shadow-lg p-8 md:p-12 space-y-8">
+        <section>
+          <h2 class={h2}>Hogyan játszhatsz?</h2>
+          <ol class="list-decimal pl-6 text-gray-600 space-y-2">
+            <li>Kövesd a <a href={ig} target="_blank" rel="noopener" class="text-[#c53f75] underline">@beautyflow.pro</a> oldalt és az aznapi partner oldalát.</li>
+            <li>Írj kommentet az aznapi játékposzt alá az adott nap 23:59-ig.</li>
+            <li>A nyertest másnap reggel 9:00-kor sorsoljuk, és Instagramon értesítjük.</li>
+          </ol>
+          <p class="text-gray-500 text-sm mt-4">A részletes feltételeket az alábbi játékszabályzat tartalmazza.</p>
+        </section>
+      </div>
+
+      <h2 class="font-heading text-2xl md:text-3xl text-gray-900 mt-16 mb-2 uppercase text-center font-bold">Játékszabályzat</h2>
+      <p class="text-center text-gray-500 mb-8">Hatályos: 2026. december 3-tól</p>
+
+      <div class="bg-white rounded-2xl shadow-lg p-8 md:p-12 space-y-8 text-gray-600 leading-relaxed">
+        <section>
+          <h3 class={h2}>1. A Szervező</h3>
+          <p class={p}>A „Beautyflow Calendar 2026” nyereményjáték (a továbbiakban: Játék) szervezője és lebonyolítója:</p>
+          <ul class="list-disc pl-6 my-4 space-y-1">
+            <li>Cégnév: EPILUXLASER Kft.</li>
+            <li>Székhely: 1135 Budapest, Reitter Ferenc utca 90. fsz. 1.</li>
+            <li>Cégjegyzékszám: 01-09-446600</li>
+            <li>Adószám: 32862661-1-41</li>
+            <li>E-mail: <a href="mailto:hello@beautyflow.pro" class="text-[#c53f75] underline">hello@beautyflow.pro</a></li>
+            <li>Weboldal: beautyflow.pro</li>
+          </ul>
+          <p class={p}>(a továbbiakban: Szervező). A Játékban felajánlott egyes nyereményeket a Szervező partnerei (a továbbiakban: Partnerek) biztosítják; a Partnerek felsorolását a 6. pont tartalmazza.</p>
+          <p class="mt-3">1.1. A Játékot a Szervező a Partnerekkel közösen, Instagram „Collab” (társszerzős) posztokban hirdeti meg. A Partnerek a Játék népszerűsítésében és a nyeremények biztosításában vesznek részt; a Játék szervezője, a sorsolás lebonyolítója és az adatkezelő kizárólag a Szervező.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>2. A Játékban résztvevő személyek</h3>
+          <p>2.1. A Játékban részt vehet minden 18. életévét betöltött, cselekvőképes, magyarországi lakcímmel vagy tartózkodási hellyel rendelkező természetes személy, aki a 4. pontban leírt módon érvényesen jelentkezik (a továbbiakban: Játékos).</p>
+          <p>2.2. A Játékból ki vannak zárva a Szervező és a Partnerek vezető tisztségviselői, munkavállalói, megbízottjai, valamint ezek Ptk. 8:1. § (1) bekezdés 1. pontja szerinti közeli hozzátartozói.</p>
+          <p>2.3. A Játékban való részvétel ingyenes, és nem kötődik semmilyen vásárláshoz vagy szolgáltatás igénybevételéhez.</p>
+          <p>2.4. A Játékos a részvétellel elfogadja jelen szabályzatot (a továbbiakban: Szabályzat) és az abban foglalt adatkezelési feltételeket.</p>
+          <p>2.5. Az 5. Játéknapon (HER-nyeremény, 2026. december 11.) kizárólag a 21. életévét betöltött személy vehet részt. Ha a kisorsolt Játékos a 21. életévét nem töltötte be, helyébe a pótnyertes lép.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>3. A Játék időtartama</h3>
+          <p>3.1. A Játék jelentkezési időszaka 2026. december 7. 10:00 órától 2026. december 12. 23:59 óráig tart. Az utolsó sorsolásra 2026. december 13-án kerül sor.</p>
+          <p>3.2. A Játék 6 egymást követő napból (a továbbiakban: Játéknap) áll. Minden Játéknapon a Szervező egy Partnert és annak felajánlását mutatja be; a Játéknapok és a nyeremények beosztását a 6.1. pont tartalmazza.</p>
+          <p>3.3. Egy adott Játéknapra a jelentkezés az adott napi Játékposzt megjelenésétől az adott Játéknap 23:59 órájáig érvényes. A határidő után beérkezett kommentek az adott napi sorsolásban nem vesznek részt, és későbbi Játéknapokra sem számítanak bele.</p>
+          <p>3.4. A Játék megkezdését megelőző bejelentő posztot a Szervező 2026. december 6-án teszi közzé; az ez alá írt kommentek a Játékban nem vesznek részt.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>4. A Játék menete</h3>
+          <p>4.1. A Szervező minden Játéknapon közzétesz egy Instagram-posztot a Beautyflow Instagram-oldalán (@beautyflow.pro, <a href={ig} target="_blank" rel="noopener" class="text-[#c53f75] underline break-all">https://www.instagram.com/beautyflow.pro/</a>), amelyben – az 1–5. Játéknapon – társszerzőként (Collab) szerepel az adott napi Partner 6.1. pontban megjelölt Instagram-oldala is (a továbbiakban: Játékposzt). A Játékposzt tartalmazza a napi Partner bemutatását és nyereményét.</p>
+          <p>4.2. A Játékposzt egyetlen posztnak minősül akkor is, ha több Instagram-fiókon jelenik meg; a kommentek közösek, így a Játékos bármelyik fiókon keresztül kommentelhet.</p>
+          <p>4.3. Érvényes jelentkezésnek minősül, ha a Játékos (a) követi a Beautyflow (@beautyflow.pro) Instagram-oldalát, valamint az adott Játéknap Partnerének a 6.1. pontban megjelölt Instagram-oldalát (a 6. Játéknapon, ahol a Partner maga a Szervező, kizárólag a @beautyflow.pro oldalt), és (b) a 3.3. pontban írt határidőn belül kommentet ír az adott napi Játékposzt alá. A Szervező a posztban kérdést vagy ötletet adhat a kommenthez, de a komment tartalma – a 4.6. pont kivételével – az érvényességet nem befolyásolja.</p>
+          <p>4.4. A követési feltételnek a sorsolás időpontjában is teljesülnie kell. Ha a kisorsolt Játékos ekkor nem követi a 4.3. pont (a) alpontjában megjelölt Instagram-oldalakat, jelentkezése érvénytelen, és helyébe a pótnyertes lép.</p>
+          <p>4.5. Egy Játékos Játéknaponként egy érvényes jelentkezéssel vehet részt; a további kommentek nem növelik a nyerési esélyt. A Játékos több Játéknapon is részt vehet (a nyerési korlátot az 5.4. pont tartalmazza).</p>
+          <p>4.6. A Játékhoz nem szükséges a Játékposzt megosztása, ismerősök megjelölése vagy bármilyen vásárlás. A Szervező kizárja a Játékból azt a jelentkezést, amely sértő, jogsértő, mások jogait sérti, valamint a hamis, nem valós személyhez tartozó vagy automatizált módon (pl. bot, több fiók) létrehozott profilokról érkező jelentkezést.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>5. Sorsolás</h3>
+          <p>5.1. Az adott Játéknap nyertesét a Szervező a Játéknapot követő nap reggelén, 09:00 órakor sorsolja ki az érvényes jelentkezők közül online, véletlenszerű kiválasztást végző kommentsorsoló alkalmazással (comment picker). A sorsolások időpontjai: 2026. december 8., 9., 10., 11., 12. és 13.</p>
+          <p>5.2. A sorsolás során a kommentsorsoló alkalmazás a Játékposzt alatti érvényes kommentek közül véletlenszerűen választja ki a nyertest és a pótnyerteseket; az ugyanattól a Játékostól származó több kommentet egy jelentkezésnek tekinti. A sorsolás legalább két fő jelenlétében történik, a Szervező arról képernyőfelvételt és jegyzőkönyvet készít, és a nyertes kiválasztását igazoló eredményt a Játék lezárultát követő 1 évig megőrzi.</p>
+          <p>5.3. Játéknaponként a Szervező 1 nyertest és 2 pótnyertest sorsol. A pótnyertesek a sorsolás sorrendjében lépnek a nyertes helyébe, ha a nyertes kizárásra kerül, nem teljesíti a 4.4. pontban írt feltételt, nem válaszol határidőben, vagy nem veszi át a nyereményt.</p>
+          <p>5.4. Egy Játékos a Játék teljes időtartama alatt legfeljebb 1 nyereményt nyerhet. Ha korábbi nyertest sorsolnak ki, helyette a soron következő pótnyertes jogosult.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>6. Nyeremények</h3>
+          <p>6.1. A Játéknapok nyereményei:</p>
+          <div class="space-y-4">
+            {prizes.map((x) => (
+              <div class="border border-[#f3dfe6] rounded-xl p-4">
+                <p class="font-semibold text-gray-900">{x.day}</p>
+                <p class="mt-2">{x.prize}</p>
+                <p class="mt-2 text-sm"><span class="font-semibold">Felajánló:</span> {x.sponsor}</p>
+                <p class="text-sm"><span class="font-semibold">Bruttó piaci érték:</span> {x.value}</p>
+              </div>
+            ))}
+          </div>
+          <p>6.2. A nyeremény készpénzre nem váltható, másra nem cserélhető (a 6.4. pont kivételével), és át nem ruházható (a 6.6. és 6.7. pont kivételével).</p>
+          <p>6.3. Az egyes nyeremények beváltásának határidejét és helyét a 6.1. pont, valamint a 6.6. és 6.7. pont tartalmazza. Az időpontot a nyertes előzetesen egyezteti a nyereményt felajánló Partnerrel, illetve a Szervezővel. A határidőn belül le nem foglalt vagy be nem váltott nyeremény elvész.</p>
+          <p>6.4. Kozmetikai, lézeres vagy egyéb bőrt érintő kezelés nyereménye esetén a kezelést előzetes konzultáció előzi meg. Ha a kezelés a nyertes számára egészségügyi okból nem javasolt (ellenjavallat), a Szervező vagy a Partner azonos vagy hasonló értékű más szolgáltatást ajánl fel.</p>
+          <p>6.5. A Partnerek által felajánlott nyereményekért, azok minőségéért és a szolgáltatás teljesítéséért az adott Partner felel.</p>
+          <p>6.6. A HER-nyeremény különös szabályai. (a) A nyeremény 5 db belépőre szóló kupon, amely a sorsolástól számított 6 hónapon belül, a nyertes által választott egy HER rendezvényre váltható be; a belépőket a nyertes kísérőivel együtt használhatja fel. (b) A kupont kizárólag 21. életévüket betöltött személyek – a nyertes és legfeljebb négy kísérője – használhatják fel. A HER rendezvényei kizárólag nőknek, illetve egyes („girls &amp; gays”) rendezvényeken nőknek és meleg férfiaknak szólnak. A kupon csak olyan rendezvényre váltható be, amelynek belépési feltételeinek a kupont felhasználó valamennyi személy megfelel; a feltételeket a HER az adott rendezvénynél közzéteszi, és a helyszínen ellenőrizheti. (c) A nyertes a kupont ajándékba adhatja olyan személynek, aki a (b) pontban írt feltételeknek megfelel; ebben az esetben a nyertes megadja az ajándékozott nevét és e-mail-címét, és a HER a kupont közvetlenül az ajándékozottnak küldi. (d) A határidőn belül fel nem használt kupon elvész; a kupon készpénzre nem váltható.</p>
+          <p>6.7. A Foxy Nails-nyeremény különös szabályai. A pedikűr nem tartalmaz géllakkot, és más szolgáltatásra nem váltható át; a nyertes által kért kiegészítő szolgáltatás (pl. géllakk) díját a Partner aktuális árlistája szerint a nyertes fizeti. A nyertes a nyereményt – a 6.2. ponttól eltérően – más személynek, nemtől függetlenül ajándékba adhatja; ezt a Partnerrel való egyeztetéskor jeleznie kell.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>7. Nyertesek értesítése, nyeremény átvétele</h3>
+          <p>7.1. A Szervező a nyertest a sorsolás napján a Játékposzt alatti kommentben és Instagram-történetben, valamint a Beautyflow hivatalos Instagram-fiókjáról (@beautyflow.pro) küldött privát üzenetben értesíti. Ezt követően a nyertest a nyereményt felajánló Partner keresi meg (7.3. pont) – kizárólag a 6.1. pontban megjelölt hivatalos Instagram-fiókjáról vagy hivatalos e-mail-címéről. Más fiókról érkező „nyertes” üzenet nem a Szervezőtől vagy a Partnertől származik. A Szervező és a Partnerek soha nem kérnek a nyertestől bankkártyaadatot, jelszót, pénzt, és nem küldenek ismeretlen linket.</p>
+          <p>7.2. A nyertesnek az értesítéstől számított 3 naptári napon belül privát üzenetben vagy a hello@beautyflow.pro címen meg kell adnia teljes nevét, e-mail-címét és telefonszámát a nyeremény átadásához. Ha ezt elmulasztja, a nyereményre a pótnyertes jogosult.</p>
+          <p>7.3. A nyeremény átadásáról és beváltásáról a nyereményt felajánló Partner gondoskodik. A Szervező a 7.2. pont szerint megadott adatok beérkezését követően a nyertes nevét és elérhetőségét átadja az érintett Partnernek, aki a nyertest Instagram-üzenetben vagy e-mailben keresi meg, és vele egyezteti a beváltás részleteit (pl. időpont, helyszín, utalvány vagy kupon kiküldése). A Szervező saját nyereményének (6. Játéknap) átadásáról a Szervező gondoskodik. A nyeremény átvételekor a Szervező, illetve a Partner a nyertes személyazonosságát és nagykorúságát ellenőrizheti.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>8. Adózás és költségek</h3>
+          <p>8.1. A nyereményhez kapcsolódó, a hatályos jogszabályok szerint fizetendő személyi jövedelemadót és szociális hozzájárulási adót a nyereményt felajánló fél fizeti meg: a Partnerek által felajánlott nyeremények után az adott Partner, a Szervező saját nyereménye (6. Játéknap) után a Szervező. A nyertest ezzel kapcsolatban adófizetési kötelezettség nem terheli.</p>
+          <p>8.2. A nyeremény átvételével, beváltásával kapcsolatos egyéb költségek (pl. utazás) a nyertest terhelik.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>9. Adatkezelés</h3>
+          <p>9.1. Adatkezelő: a Szervező (elérhetőségei az 1. pontban).</p>
+          <p>9.2. Kezelt adatok: a Játékos Instagram-profilneve, kommentje, valamint az, hogy követi-e a 4.3. pontban megjelölt Instagram-oldalakat; a nyertes és pótnyertes esetén teljes név, e-mail-cím, telefonszám; a 6.6. (c) pont szerinti ajándékozás esetén az ajándékozott neve és e-mail-címe.</p>
+          <p>9.3. Az adatkezelés célja: a Játék lebonyolítása, a részvételi feltételek ellenőrzése, a nyertesek kiválasztása és értesítése, a nyeremények átadása, valamint az adójogszabályokból eredő kötelezettségek teljesítése.</p>
+          <p>9.4. Jogalap: a Játékos önkéntes hozzájárulása (GDPR 6. cikk (1) a) pont); a nyertesek adatainak az adózási iratokban való megőrzése esetén jogi kötelezettség teljesítése (GDPR 6. cikk (1) c) pont).</p>
+          <p>9.5. Megőrzési idő: a nem nyertes Játékosok adatait a Szervező a Játék lezárultát követő 30 napon belül törli. A nyertesek adatait a számviteli és adójogszabályok által előírt ideig őrzi meg.</p>
+          <p>9.6. Közzététel: a Szervező a nyertes profilnevét a Játékposzt alatt és Instagram-történetben közzéteszi. A nyertes teljes nevét vagy fényképét csak a nyertes külön hozzájárulásával teszi közzé.</p>
+          <p>9.7. Adattovábbítás: a Szervező a nyertes nevét és elérhetőségét (e-mail-cím, telefonszám, Instagram-profilnév) a nyeremény átadása és beváltása céljából átadja a nyereményt felajánló Partnernek, aki az adatokat kizárólag erre a célra, a nyeremény beváltásáig, illetve a rá vonatkozó jogszabályi kötelezettségek teljesítéséhez szükséges ideig kezelheti. A követési feltétel ellenőrzéséhez a Szervező a kisorsolt Játékos profilnevét az adott napi Partner részére átadhatja. A HER-nyeremény esetén a nyertes – ajándékozáskor az ajándékozott – nevét és e-mail-címét a Szervező a kupon kiküldése céljából a HER részére átadja.</p>
+          <p>9.8. Jogok: a Játékos kérheti a személyes adataihoz való hozzáférést, azok helyesbítését, törlését, kezelésének korlátozását, és hozzájárulását bármikor visszavonhatja (a visszavonás előtti adatkezelés jogszerűségét ez nem érinti). A hozzájárulás visszavonása a sorsolás előtt a Játékból való kilépést jelenti. Kérelmét a hello@beautyflow.pro címre küldheti.</p>
+          <p>9.9. Jogorvoslat: panasszal a Nemzeti Adatvédelmi és Információszabadság Hatósághoz (NAIH, 1055 Budapest, Falk Miksa u. 9–11., www.naih.hu) lehet fordulni, illetve bírósághoz lehet fordulni.</p>
+          <p>9.10. A Szervező általános <a href="/adatvedelmi-tajekoztato" class="text-[#c53f75] underline">adatkezelési tájékoztatója</a> a beautyflow.pro weboldalon érhető el.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>10. Felelősség kizárása</h3>
+          <p>10.1. A Szervező nem felel az Instagram működési hibáiból (pl. kommentek késleltetett megjelenése, automatikus szűrése), a Játékos által megadott hibás adatokból, illetve a Játékos késedelméből eredő károkért.</p>
+          <p>10.2. A Szervező nem felel azért, ha a nyertes a nyereményt neki felróható okból nem tudja átvenni vagy beváltani.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>11. A Szabályzat módosítása, a Játék felfüggesztése</h3>
+          <p>11.1. A Szervező fenntartja a jogot, hogy a Szabályzatot – a Játékosok érdekeit nem sértő módon – módosítsa, illetve a Játékot rajta kívül álló okból (pl. vis maior, platformhiba, visszaélés) felfüggessze vagy megszüntesse. Erről a Játékosokat a Játék felületein haladéktalanul tájékoztatja.</p>
+          <p>11.2. A Szabályzat mindenkor hatályos változata a beautyflow.pro/beautyflowcalendar oldalon érhető el, amelyre a Beautyflow Instagram-oldalának bemutatkozó szövegében („bio”) elhelyezett link mutat.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>12. A közösségi platformokra vonatkozó nyilatkozat</h3>
+          <p>A Játékot nem a Meta Platforms, Inc. (Instagram) szervezi, és az semmilyen módon nem támogatja, nem hagyja jóvá és nem kezeli. A Játékos a részvétellel tudomásul veszi, hogy a Meta Platforms, Inc.-et a Játékkal kapcsolatban semmilyen felelősség nem terheli. A Játékos az adatait a Szervezőnek adja meg, nem a Meta Platforms, Inc.-nek.</p>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class={h2}>13. Panaszkezelés és záró rendelkezések</h3>
+          <p>13.1. A Játékkal kapcsolatos kérdéseket és panaszokat a hello@beautyflow.pro címen fogadja a Szervező, és azokra 15 napon belül válaszol.</p>
+          <p>13.2. A Játék nem minősül a szerencsejáték szervezéséről szóló 1991. évi XXXIV. törvény szerinti szerencsejátéknak vagy ajándéksorsolásnak, mivel a részvétel ingyenes és nem kötődik vásárláshoz.</p>
+          <p>13.3. A Szabályzatban nem szabályozott kérdésekben a magyar jog, különösen a Polgári Törvénykönyv, a személyi jövedelemadóról szóló törvény és az Európai Unió általános adatvédelmi rendelete (GDPR) rendelkezései irányadók.</p>
+          <p class="pt-4">Budapest, 2026. december 3.<br />EPILUXLASER Kft. — Szervező</p>
+        </section>
+      </div>
+
+      <div class="text-center mt-8">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 px-6 py-3 bg-[#c53f75] text-white font-semibold uppercase tracking-wide rounded-full hover:bg-[#a33460] transition-colors"
+        >
+          Vissza a főoldalra
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

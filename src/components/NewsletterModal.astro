@@ -232,6 +232,7 @@
   function openModal(): void {
     const modal = document.getElementById(MODAL_ID);
     if (!modal || modal.classList.contains('bf-nl-open')) return;
+    if (document.documentElement.dataset.bfcalShown) return; // ebben a látogatásban már felugrott az adventi naptár
     preselectSalon(modal);
     modal.classList.add('bf-nl-open');
     modal.setAttribute('aria-hidden', 'false');
