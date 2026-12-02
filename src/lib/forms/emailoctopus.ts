@@ -27,6 +27,8 @@ export interface SubscribeParams {
   email: string;
   /** Keresztnév — a lista „FirstName" mezőjébe kerül (opcionális). */
   firstName?: string;
+  /** Címkék (pl. „Budai szalon"); a v2 API a nem létezőt létrehozza. */
+  tags?: string[];
 }
 
 export type SubscribeResult =
@@ -44,6 +46,7 @@ export async function subscribeContact(p: SubscribeParams): Promise<SubscribeRes
     status: 'subscribed',
   };
   if (p.firstName) body.fields = { FirstName: p.firstName };
+  if (p.tags?.length) body.tags = p.tags;
 
   let res: Response;
   try {
