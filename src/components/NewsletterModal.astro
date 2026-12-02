@@ -44,7 +44,11 @@
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
     </button>
 
-    <div class="grid grid-cols-1 md:grid-cols-2">
+    {/* Karácsonyi kuponos űrlap (dec. 13. 9:00 – dec. 25. 0:00, Budapest): ide töltjük be
+        Siska Fanni EmailOctopus-űrlapját, és erre az időre elrejtjük a saját űrlapot. */}
+    <div class="bf-nl-eo hidden p-6 pt-12 md:p-8 md:pt-12"></div>
+
+    <div class="bf-nl-std grid grid-cols-1 md:grid-cols-2">
       {/* BAL — szöveg */}
       <div class="flex flex-col justify-center gap-3 bg-white p-7 md:border-r md:border-gray-100 md:p-8">
         <h2 id="bf-nl-title" class="font-heading text-2xl leading-tight text-[#c53f75] md:text-3xl">
@@ -145,9 +149,40 @@
   const DELAY_MS = 18_000;                     // 18 mp az oldalon
   const DISMISS_MS = 14 * 24 * 60 * 60 * 1000; // bezárás után 14 napig nem mutatjuk
 
+  // Karácsonyi kuponos EmailOctopus-űrlap (Calendar5, 5%): 2026. dec. 13. 9:00 – dec. 25. 0:00 (Budapest).
+  // Ilyenkor a saját űrlap helyett ez jelenik meg, külön bezárás-emlékezettel, hogy aki a
+  // sima hírlevél-ablakot korábban bezárta, a kupont még lássa.
+  const XMAS_FORM_ID = '221a6780-e8be-11f1-8ee0-03dd9ec99174';
+  const XMAS_START = Date.UTC(2026, 11, 13, 8);
+  const XMAS_END = Date.UTC(2026, 11, 24, 23);
+  const XMAS_KEY = 'bf_newsletter_xmas';
+  const isXmas = (): boolean => {
+    const t = Date.now();
+    return t >= XMAS_START && t < XMAS_END;
+  };
+  const storageKey = (): string => (isXmas() ? XMAS_KEY : STORAGE_KEY);
+
+  function mountXmasForm(modal: HTMLElement): void {
+    const box = modal.querySelector<HTMLElement>('.bf-nl-eo');
+    if (!box) return;
+    modal.querySelector('.bf-nl-std')?.classList.add('hidden');
+    box.classList.remove('hidden');
+    const dlg = modal.querySelector('[role="dialog"]');
+    dlg?.removeAttribute('aria-labelledby');
+    dlg?.setAttribute('aria-label', 'Hírlevél-feliratkozás 5% kedvezménnyel');
+    if (box.childElementCount) return;
+    const sc = document.createElement('script');
+    sc.async = true;
+    sc.src = `https://eomail5.com/form/${XMAS_FORM_ID}.js`;
+    sc.dataset.form = XMAS_FORM_ID;
+    box.appendChild(sc);
+  }
+
   function shouldShow(): boolean {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      // Aki már feliratkozott a sima űrlapon, a kuponos ablakot se kapja meg.
+      if (isXmas() && localStorage.getItem(STORAGE_KEY) === 'subscribed') return false;
+      const raw = localStorage.getItem(storageKey());
       if (!raw) return true;
       if (raw === 'subscribed') return false;
       if (raw.startsWith('dismissed:')) {
@@ -176,7 +211,7 @@
 
   function remember(value: string): void {
     try {
-      localStorage.setItem(STORAGE_KEY, value);
+      localStorage.setItem(storageKey(), value);
     } catch {
       /* privát mód / kikapcsolt storage — nem baj */
     }
@@ -195,6 +230,7 @@
     const modal = document.getElementById(MODAL_ID);
     if (!modal || modal.classList.contains('bf-nl-open')) return;
     if (document.documentElement.dataset.bfcalShown) return; // ebben a látogatásban már felugrott az adventi naptár
+    if (isXmas()) mountXmasForm(modal);
     modal.classList.add('bf-nl-open');
     modal.setAttribute('aria-hidden', 'false');
     // fókusz az első mezőre
@@ -309,6 +345,15 @@
     w.__bfNlGlobal = true;
     // Esc — egyszer kötjük a document-re, a live modalt lekérdezve (nem szivárog
     // navigációnként, mert a modal DOM cserélődik, de a document megmarad).
+    // Kuponos (EmailOctopus) űrlap sikeres beküldése: ne jöjjön fel újra, és mérjük.
+    document.addEventListener('emailoctopus:form.success', (e) => {
+      const id = (e as CustomEvent<{ form_id?: string }>).detail?.form_id;
+      if (id && id !== XMAS_FORM_ID) return;
+      remember('subscribed');
+      try {
+        (window as unknown as { dataLayer?: unknown[] }).dataLayer?.push({ event: 'newsletter_signup', newsletter_salon: 'all', newsletter_form: 'calendar5' });
+      } catch { /* nincs dataLayer */ }
+    });
     document.addEventListener('keydown', (e) => {
       const modal = document.getElementById(MODAL_ID);
       if (e.key === 'Escape' && modal?.classList.contains('bf-nl-open')) closeModal(true);
