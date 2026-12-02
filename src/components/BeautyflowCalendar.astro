@@ -1,6 +1,6 @@
 ---
 // Beautyflow Calendar 2026 – adventi popup.
-// Magától felnyílik 2026. dec. 1–12. között (budapesti idő), naponta egyszer; bármely
+// Magától felnyílik 2026. dec. 3. 0:00 – dec. 12. között (budapesti idő), naponta egyszer; bármely
 // [data-bfcal-open] elemmel újranyitható. Teszt: ?bfcal=open (mai nap) vagy ?bfcal=9 (dec. 9.-et szimulál).
 // Animáció: a doboz beesik, a szalag lecsúszik, az ajtók 3D-ben sorban kinyílnak, a végén konfetti.
 interface Props {
@@ -325,13 +325,19 @@ html.bfc-lock{overflow:hidden}
     // Az aloldalon a "Játékszabályzat" gomb csak bezár (már ott vagyunk)
     if (location.pathname.replace(/\/$/, '') === '/beautyflowcalendar') root.querySelector('.bfc-btn-alt')!.setAttribute('data-bfc-close', '');
     root.querySelectorAll('[data-bfc-close]').forEach((el) => el.addEventListener('click', (e) => { if ((el as HTMLElement).tagName === 'A') e.preventDefault(); close(); }));
-    document.querySelectorAll('[data-bfcal-open]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); open(); }));
+    // A partnerneveket dec. 3-án jelentik be: addig a popup nem nyílik, a nyitógombok rejtve (teszthez ?bfcal)
+    const live = !!param || Date.now() >= Date.UTC(2026, 11, 2, 23);
+    document.querySelectorAll<HTMLElement>('[data-bfcal-open]').forEach((el) => {
+      if (!live) return;
+      el.closest<HTMLElement>('[data-bfcal-wrap]')?.removeAttribute('hidden'); // alapból rejtve, hogy dec. 3. előtt ne villanjon fel
+      el.addEventListener('click', (e) => { e.preventDefault(); open(); });
+    });
 
     // Automatikus felnyílás: dec. 1–12., naponta egyszer (vagy ?bfcal teszthez mindig)
     const stamp = `${real.y}-${real.m}-${real.d}`;
     let seen = false;
     try { seen = localStorage.getItem(SEEN_KEY) === stamp; } catch { /* privát mód */ }
-    const inWindow = inDecember && real.d >= 1 && real.d <= 12;
+    const inWindow = live && inDecember && real.d <= 12;
     if (param || (root.dataset.auto === '1' && inWindow && !seen)) {
       window.setTimeout(() => {
         open();
