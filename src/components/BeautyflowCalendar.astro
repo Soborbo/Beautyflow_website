@@ -207,9 +207,8 @@ html.bfc-lock{overflow:hidden}
     const sim = param && /^\d+$/.test(param) ? Number(param) : null;
     const inDecember = real.y === 2026 && real.m === 12;
     const today = sim ?? (inDecember ? real.d : 0);
-    // Dec. 7. előtt előzetes: minden ajtó kinyílik. Utána csak a mai és a korábbiak.
-    const teaser = today < 7 || today > 12;
-    const openable = (d: number) => teaser || d <= today;
+    // Szabályzat 3.1: dec. 7-től naponta egy ajtó nyílik; addig mind zárva, dec. 12. után mind nyitva.
+    const openable = (d: number) => today > 12 || d <= today;
 
     const cells = [...root.querySelectorAll<HTMLLIElement>('.bfc-cell')];
     const btns = cells.map((c) => c.querySelector<HTMLButtonElement>('.bfc-door-btn')!);
@@ -287,7 +286,7 @@ html.bfc-lock{overflow:hidden}
       const order = DAYS.map((_, i) => i).filter((i) => openable(DAYS[i].d));
       const todayIdx = DAYS.findIndex((x) => x.d === today);
       if (todayIdx >= 0) cells[todayIdx].classList.add('is-today');
-      const finalIdx = teaser ? order[order.length - 1] : todayIdx;
+      const finalIdx = todayIdx >= 0 ? todayIdx : (order.at(-1) ?? 0);
 
       if (reduced) {
         root!.classList.add('is-in', 'is-unwrapped', 'is-done');
