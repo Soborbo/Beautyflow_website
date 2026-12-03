@@ -4,17 +4,16 @@
  * Pipeline:
  *   1. Rate limit (per-IP) + Content-Length cap
  *   2. JSON parse + honeypot (némán „sikerül")
- *   3. Könnyű validáció (keresztnév ≥2, érvényes email, kiválasztott szalon)
- *   4. EmailOctopus v2 API → kontakt létrehozása a kiválasztott szalon listáján
+ *   3. Könnyű validáció (keresztnév ≥2, érvényes email)
+ *   4. EmailOctopus v2 API → kontakt a közös „Beautyflow vendégek (Buda + Pest)" listán
  *
- * Szalonválasztás: a modalban a látogató EGY szalont választ (rádiógomb), és
- * annak a listájába kerül. Két külön EmailOctopus lista („Budai vendégek" /
- * „Pesti vendégek"), mert a kampányok is onnan mennek.
+ * 2026-12-01 óta egy közös lista van. A szalont nem kérdezzük; ha a modal
+ * szalon-oldalon nyílt, a szalon „Budai szalon" / „Pesti szalon" címkét kap
+ * (ugyanazt, amit az összevonáskor a régi listák tagjai kaptak).
  *
  * Env (Cloudflare dashboard / wrangler):
- *   EMAILOCTOPUS_API_KEY      — v2 API kulcs (SECRET, `wrangler secret put`) [kötelező]
- *   EMAILOCTOPUS_LIST_ID_BUDA — a budai lista azonosítója (nem titok)        [kötelező]
- *   EMAILOCTOPUS_LIST_ID_PEST — a pesti lista azonosítója (nem titok)        [kötelező]
+ *   EMAILOCTOPUS_API_KEY — v2 API kulcs (SECRET, `wrangler secret put`) [kötelező]
+ *   EMAILOCTOPUS_LIST_ID — a közös lista azonosítója (nem titok)       [kötelező]
  *
  * A modal 18 mp után jön fel, és honeypot + rate limit véd a botok ellen —
  * ehhez a form-hoz NEM kérünk Turnstile-t (alacsony súrlódású feliratkozás).
@@ -35,15 +34,14 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SALONS = ['buda', 'pest'] as const;
 type Salon = (typeof SALONS)[number];
 
-const SALON_LABEL: Record<Salon, string> = {
-  buda: 'Beautyflow Buda',
-  pest: 'Beautyflow Pest',
+const SALON_TAG: Record<Salon, string> = {
+  buda: 'Budai szalon',
+  pest: 'Pesti szalon',
 };
 
 interface NewsletterEnv {
   EMAILOCTOPUS_API_KEY?: string;
-  EMAILOCTOPUS_LIST_ID_BUDA?: string;
-  EMAILOCTOPUS_LIST_ID_PEST?: string;
+  EMAILOCTOPUS_LIST_ID?: string;
 }
 
 function readEnv(): NewsletterEnv {
@@ -54,13 +52,8 @@ function readEnv(): NewsletterEnv {
     (import.meta.env as Record<string, string | undefined>)[key];
   return {
     EMAILOCTOPUS_API_KEY: pick('EMAILOCTOPUS_API_KEY'),
-    EMAILOCTOPUS_LIST_ID_BUDA: pick('EMAILOCTOPUS_LIST_ID_BUDA'),
-    EMAILOCTOPUS_LIST_ID_PEST: pick('EMAILOCTOPUS_LIST_ID_PEST'),
+    EMAILOCTOPUS_LIST_ID: pick('EMAILOCTOPUS_LIST_ID'),
   };
-}
-
-function listIdFor(env: NewsletterEnv, salon: Salon): string | undefined {
-  return salon === 'buda' ? env.EMAILOCTOPUS_LIST_ID_BUDA : env.EMAILOCTOPUS_LIST_ID_PEST;
 }
 
 function json(status: number, payload: Record<string, unknown>): Response {
@@ -114,8 +107,8 @@ export const POST: APIRoute = async ({ request }) => {
       return fail(400, 'Kérjük adj meg egy érvényes email címet.');
     }
 
-    // Szalonválasztás — pontosan egy. A `salons` tömb csak a régi, cache-elt
-    // modal-JS miatt van itt (akkor még checkbox volt): az elsőt vesszük belőle.
+    // Szalon — opcionális (csak szalon-oldalon jön), címkének. A `salons` tömb a
+    // régi, cache-elt modal-JS miatt van itt: az elsőt vesszük belőle.
     const rawSalon = typeof b.salon === 'string'
       ? b.salon
       : Array.isArray(b.salons)
@@ -123,15 +116,11 @@ export const POST: APIRoute = async ({ request }) => {
         : '';
     const salon = SALONS.find((s) => s === rawSalon);
 
-    if (!salon) {
-      return fail(400, 'Kérjük válaszd ki, melyik szalon híreire szeretnél feliratkozni.');
-    }
-
     const env = readEnv();
     const missingVar = !env.EMAILOCTOPUS_API_KEY
       ? 'EMAILOCTOPUS_API_KEY'
-      : !listIdFor(env, salon)
-        ? `EMAILOCTOPUS_LIST_ID_${salon.toUpperCase()}`
+      : !env.EMAILOCTOPUS_LIST_ID
+        ? 'EMAILOCTOPUS_LIST_ID'
         : null;
 
     if (missingVar) {
@@ -147,21 +136,22 @@ export const POST: APIRoute = async ({ request }) => {
 
     const result = await subscribeContact({
       apiKey: env.EMAILOCTOPUS_API_KEY as string,
-      listId: listIdFor(env, salon) as string,
+      listId: env.EMAILOCTOPUS_LIST_ID as string,
       email,
       firstName: firstName.slice(0, 100),
+      tags: salon ? [SALON_TAG[salon]] : undefined,
     });
 
     if (!result.ok) {
       reportServerError({
         code: 'HTTP-500-002',
-        message: `EmailOctopus subscribe failed (${SALON_LABEL[salon]})`,
+        message: 'EmailOctopus subscribe failed',
         source: '/api/newsletter',
         request,
         context: {
           endpoint: '/api/newsletter',
           dependency: 'emailoctopus',
-          depError: `${salon} ${result.status} ${result.code || ''} ${result.message}`.trim(),
+          depError: `${salon ?? '-'} ${result.status} ${result.code || ''} ${result.message}`.trim(),
         },
       });
       return fail(502, 'A feliratkozás most nem sikerült. Kérjük próbáld újra később.');

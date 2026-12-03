@@ -47,8 +47,7 @@ Cloudflare dashboard → Workers & Pages → Create → Import a repository → 
 | `GA4_MEASUREMENT_ID` | `G-774BY4X64P` |
 | `META_PIXEL_ID` | `915395591548632` |
 | `SITE_URL` | `https://beautyflow.pro` |
-| `EMAILOCTOPUS_LIST_ID_BUDA` | `e8ede3e8-7913-11f1-802c-13a603a274b7` (Budai vendégek) |
-| `EMAILOCTOPUS_LIST_ID_PEST` | `1b73f668-7914-11f1-9f79-b770fd549614` (Pesti vendégek) |
+| `EMAILOCTOPUS_LIST_ID` | `7ba9218a-ed94-11f1-922c-4f143761f3d1` (Beautyflow vendégek, Buda + Pest) |
 
 **Secrets (encrypted) — ezeket KÉZZEL kell a dashboardon beállítani:**
 
@@ -97,11 +96,11 @@ későbbi feliratkozással; a két lista független.
 
 A működéshez az EmailOctopus dashboardról kell két dolog:
 
-1. **A két lista ID-je.** A meglévő „Budai vendégek" / „Pesti vendégek" listákat használjuk.
+1. **A lista ID-je.** A közös „Beautyflow vendégek (Buda + Pest)" listát használjuk (2026-12-01 óta).
    A lista **ID**-je (UUID) a lista URL-jéből vagy a Settings oldaláról másolható →
-   [wrangler.jsonc](wrangler.jsonc) `vars` blokk, `EMAILOCTOPUS_LIST_ID_BUDA` /
-   `EMAILOCTOPUS_LIST_ID_PEST` (nem titok, deployjal szállítjuk).
-   Mindkét listán legyen `FirstName` mező (ezt küldjük) — ha egy régi, importált listán
+   [wrangler.jsonc](wrangler.jsonc) `vars` blokk, `EMAILOCTOPUS_LIST_ID`
+   (nem titok, deployjal szállítjuk).
+   A listán legyen `FirstName` mező (ezt küldjük) — ha egy régi, importált listán
    más a mező tag-je, a feliratkozás hibára fut.
 2. **API kulcs (v2).** Account → **Integrations & API** → API keys → *Create a new key*.
    Ez SECRET → `wrangler secret put EMAILOCTOPUS_API_KEY` (vagy CF dashboard → Secrets).
