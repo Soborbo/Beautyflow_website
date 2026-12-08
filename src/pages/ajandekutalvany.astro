@@ -30,6 +30,7 @@ const breadcrumbSchema = {
 <Layout
   title="Ajándékutalvány | Beautyflow Szépségszalon Budapest"
   description="Ajándékutalvány bármelyik Beautyflow kezelésre vagy tetszőleges összegre. Írj nekünk WhatsAppon, és egyeztetjük a részleteket."
+  ogImage="/images/ajandekutalvany-og.jpg"
   newsletter={false}
 >
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
@@ -48,11 +49,12 @@ const breadcrumbSchema = {
       <div class="order-2 lg:order-1 px-6 py-14 lg:py-20 lg:pl-[max(1.5rem,calc((100vw-1280px)/2+1.5rem))] lg:pr-16">
         <h1 class="gv-in gv-d1 font-heading text-[1.9rem] sm:text-4xl xl:text-5xl text-gray-900 mb-4">Ajándékutalvány</h1>
         <span class="gv-bar block h-[3px] bg-[#c53f75] mb-6" aria-hidden="true"></span>
+        <div class="lg:w-fit">
         <p class="gv-in gv-d2 text-lg text-gray-600 leading-relaxed mb-8 max-w-xl">
-          Bármelyik kezelésünkre vagy tetszőleges összegre. Írj nekünk WhatsAppon,
-          és mindent egyeztetünk veled.
+          Bármelyik kezelésünkre vagy tetszőleges összegre.<br />
+          <span class="sm:whitespace-nowrap">Írj nekünk WhatsAppon, és mindent egyeztetünk veled.</span>
         </p>
-        <div class="gv-in gv-d3">
+        <div class="gv-in gv-d3 text-center">
           <a
             href={waLink(generalText)}
             target="_blank"
@@ -66,6 +68,7 @@ const breadcrumbSchema = {
           <p class="text-sm text-gray-500 mt-4">
             Inkább telefonálnál? <a href="tel:+3613009414" class="text-[#c53f75] font-medium">+36 1 300 9414</a>
           </p>
+        </div>
         </div>
       </div>
     </div>
